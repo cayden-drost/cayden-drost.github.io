@@ -41,6 +41,19 @@
       }
     }
 
+    if (window.history && window.history.replaceState) {
+      if (viewName === "telemetry") {
+        const hash = telPhase && telPhase !== "overview" ? `#telemetry/phase-${telPhase}` : "#telemetry";
+        window.history.replaceState(null, "", hash);
+      } else if (viewName === "fpga") {
+        window.history.replaceState(null, "", "#fpga");
+      } else if (scrollTargetId) {
+        window.history.replaceState(null, "", `#${scrollTargetId}`);
+      } else {
+        window.history.replaceState(null, "", "#top");
+      }
+    }
+
     if (scrollTargetId) {
       const el = document.getElementById(scrollTargetId);
       if (el) {
@@ -559,6 +572,14 @@
       telPhasePane.classList.add("is-active");
     }
 
+    if (window.history && window.history.replaceState) {
+      if (views.length && document.getElementById("view-telemetry")?.classList.contains("is-active")) {
+        window.history.replaceState(null, "", isOverview ? "#telemetry" : `#telemetry/phase-${target}`);
+      } else if (!views.length) {
+        window.history.replaceState(null, "", isOverview ? "#overview" : `#phase-${target}`);
+      }
+    }
+
     const navWrap = document.getElementById("tel-phase-nav");
     if (navWrap && !isOverview) {
       navWrap.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -636,7 +657,8 @@
         ["Automated test suite", "20 / 20 passed (1.59s)", "Channel validation, unit conversions, IBT parser, cleaner"]
       ],
       viewTarget: "telemetry",
-      tddUrl: "assets/Motorsport_Telemetry_Platform_TDD.pdf"
+      tddUrl: "assets/Motorsport_Telemetry_Platform_TDD.pdf",
+      repoUrl: "https://github.com/cayden-drost/motorsport-telemetry-platform"
     },
     fpga: {
       eyebrow: "FPGA / Embedded · Hardware Verified",
@@ -658,7 +680,8 @@
         ["Bench & Decoder Checks", "5/5 decoder · 11/11 Phase 6", "Integrated dual-motor bench verified Dec 6, 2026"],
         ["Python & GUI Suite", "52 unit + 16 GUI tests", "Framing, XOR validation, ACK/NACK timeout, and CSV logger"]
       ],
-      viewTarget: "fpga"
+      viewTarget: "fpga",
+      repoUrl: "https://github.com/cayden-drost/fpga-motorsport-sensor-bench"
     },
     adaptigate: {
       eyebrow: "Senior Design (ENGR 401 Group 16) · In Progress",
@@ -700,7 +723,8 @@
         ["Embedded Firmware", "STM_BOARD_CODE.ino (115.2k)", "Overflow-safe line parser, clampAngle(), 100 ms catch-up telemetry loop"],
         ["Mechanical CAD", "Fusion 360 (A05–A15 .f3d/.step)", "Custom gripper, wrist, arm links, and base plate geometries"],
         ["Controls & ML", "MATLAB & Python", "PID feedback loops, rigid-body transforms, supervised/unsupervised ML"]
-      ]
+      ],
+      repoUrl: "https://github.com/cayden-drost/robotic-system-ai-control"
     },
     microcontroller: {
       eyebrow: "Embedded Coursework · Completed",
@@ -720,7 +744,8 @@
         ["Drost_Lab_4_Real.X", "Alternating POT/LDR ADC + HD44780 LCD + dark hysteresis", "ADC, RA2 Beeper, 4-bit LEDs, 2×16 LCD"],
         ["FinalProblem.X", "Debounced S1 toggle + interruptible smart_delay() alarm cycles", "Active-low S1, D4–D7 LEDs, Beeper"],
         ["Drost_Lab_3.X / ASM", "Low-level register timing, lookup tables, peripheral I/O", "PIC C & MPASM/XC8 Assembly"]
-      ]
+      ],
+      repoUrl: "https://github.com/cayden-drost/pic-microcontroller-interfacing"
     },
     rf_comms: {
       eyebrow: "Communications Systems (EE 413) · Completed",
@@ -740,12 +765,13 @@
         ["Error & Noise Fidelity", "BER (2,000 bits/SNR), Output SNDR, Output Noise SNR, MSE", "Noise immunity vs. SNR threshold behavior"],
         ["Spectral Efficiency", "Analog 99% OBW, Binary 99% OBW, Bandwidth Efficiency", "Carson's rule bandwidth tradeoff vs. AM"],
         ["RF Power Envelope", "Normalized Transmit Power, Peak-to-Average Power Ratio (PAPR)", "Constant-envelope FM amplifier efficiency"]
-      ]
+      ],
+      repoUrl: "https://github.com/cayden-drost/ee413-am-fm-modulation-analysis"
     },
     arduino_tft: {
       eyebrow: "Embedded UI · In Development",
       title: "Arduino Touchscreen Interface (ILI9341 + XPT2046)",
-      summary: "Standalone modular touchscreen UI built for Arduino Nano driving an ILI9341 TFT display and XPT2046 resistive touch controller over SPI with persistent EEPROM state.",
+      summary: "Standalone modular touchscreen UI built for Arduino Nano driving an ILI9341 TFT display and XPT2046 resistive touch controller over a shared SPI bus with 7 menu sections and persistent EEPROM state.",
       metrics: [
         ["Arduino Nano", "Target MCU"],
         ["ILI9341", "SPI TFT display"],
@@ -804,8 +830,11 @@
     const tddBtn = c.tddUrl
       ? `<a class="btn btn-glass btn-sm" href="${c.tddUrl}" target="_blank" rel="noopener" style="width:fit-content;">Technical Design Doc (TDD) &nearr;</a>`
       : "";
-    const actionRow = (fullBtn || tddBtn)
-      ? `<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">${fullBtn}${tddBtn}</div>`
+    const repoBtn = c.repoUrl
+      ? `<a class="btn btn-glass btn-sm" href="${c.repoUrl}" target="_blank" rel="noopener" style="width:fit-content;">GitHub Repo &nearr;</a>`
+      : "";
+    const actionRow = (fullBtn || tddBtn || repoBtn)
+      ? `<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">${fullBtn}${repoBtn}${tddBtn}</div>`
       : "";
 
     drawerBody.innerHTML = `
@@ -903,4 +932,25 @@
       window.location.href = `mailto:caydendrost@gmail.com?subject=${subject}&body=${body}`;
     });
   }
+
+  /* 8. URL Hash Deep-Linking on Load (e.g. #fpga, #telemetry, #telemetry/phase-3) */
+  function applyHashRoute() {
+    const h = (window.location.hash || "").toLowerCase();
+    if (!h || h === "#top" || h === "#home") return;
+    if (views.length) {
+      if (h === "#fpga") {
+        switchView("fpga");
+      } else if (h === "#telemetry") {
+        switchView("telemetry", null, "overview");
+      } else if (h.startsWith("#telemetry/phase-")) {
+        const n = parseInt(h.replace("#telemetry/phase-", ""), 10);
+        if (n >= 1 && n <= phases.length) switchView("telemetry", null, n);
+      }
+    } else if (h.startsWith("#phase-")) {
+      const n = parseInt(h.replace("#phase-", ""), 10);
+      if (n >= 1 && n <= phases.length) openTelemetryPhase(n);
+    }
+  }
+  applyHashRoute();
+  window.addEventListener("hashchange", applyHashRoute);
 })();

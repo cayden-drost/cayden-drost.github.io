@@ -4,6 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#07090d" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b121b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2334d399' stroke-opacity='0.45' stroke-width='2'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ECD%3Ctspan fill='%2334d399'%3E.%3C/tspan%3E%3C/text%3E%3C/svg%3E" />
+  <meta property="og:title" content="Cayden Drost — Electrical & Computer Engineering Portfolio" />
+  <meta property="og:description" content="FPGA hardware, embedded systems, PCB test engineering, robotics, RF analysis, and iRacing motorsport telemetry." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cayden-drost.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Cayden Drost — Engineering Portfolio" />
+  <meta name="twitter:description" content="FPGA hardware, embedded systems, PCB test engineering, and iRacing motorsport telemetry." />
   <title>FPGA Motorsport Sensor Bench — Cayden Drost</title>
   <meta name="description" content="Hardware-verified dual-motor FPGA sensor acquisition and diagnostic test bench case study with real ModelSim waveforms and Quartus results." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1505,7 +1513,7 @@ a:hover { color: #6ee7b7; }
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
 /* ==========================================================================
-   Cayden Drost — Portfolio Interactivity (Verified Project Data)
+   Cayden Drost — Portfolio Interactivity (iRacing-Only + 15 Phase Pages)
    ========================================================================== */
 (function () {
   "use strict";
@@ -1520,7 +1528,75 @@ a:hover { color: #6ee7b7; }
     toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2400);
   }
 
-  /* 1. Cursor Spotlight Glow on Bento Cards & Scroll Reveal */
+  /* 1. Multi-View Router (Works inside single-file previews AND normal browsers) */
+  const views = Array.from(document.querySelectorAll(".view-pane"));
+  const navViewBtns = Array.from(document.querySelectorAll("[data-switch-view]"));
+
+  function switchView(viewName, scrollTargetId, telPhase) {
+    if (!views.length) {
+      if (viewName === "telemetry" && telPhase !== undefined) {
+        openTelemetryPhase(telPhase);
+      }
+      return;
+    }
+    const targetPane = document.getElementById(`view-${viewName}`);
+    if (!targetPane) return;
+
+    views.forEach((v) => v.classList.toggle("is-active", v === targetPane));
+    navViewBtns.forEach((b) => {
+      if (b.closest(".nav-desktop")) {
+        b.classList.toggle("is-active", b.dataset.switchView === viewName && !b.dataset.scrollTo);
+      }
+    });
+
+    if (viewName === "telemetry") {
+      if (telPhase !== undefined && telPhase !== null) {
+        openTelemetryPhase(telPhase);
+      }
+    }
+
+    if (window.history && window.history.replaceState) {
+      if (viewName === "telemetry") {
+        const hash = telPhase && telPhase !== "overview" ? `#telemetry/phase-${telPhase}` : "#telemetry";
+        window.history.replaceState(null, "", hash);
+      } else if (viewName === "fpga") {
+        window.history.replaceState(null, "", "#fpga");
+      } else if (scrollTargetId) {
+        window.history.replaceState(null, "", `#${scrollTargetId}`);
+      } else {
+        window.history.replaceState(null, "", "#top");
+      }
+    }
+
+    if (scrollTargetId) {
+      const el = document.getElementById(scrollTargetId);
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 30);
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-switch-view]");
+    if (!trigger) return;
+    e.preventDefault();
+    const viewName = trigger.dataset.switchView;
+    const scrollTo = trigger.dataset.scrollTo || null;
+    const phaseRaw = trigger.dataset.phase;
+    const telPhase = phaseRaw !== undefined ? (phaseRaw === "overview" ? "overview" : Number(phaseRaw)) : null;
+    switchView(viewName, scrollTo, telPhase);
+
+    const mobileNav = document.getElementById("mobile-nav");
+    const menuBtn = document.getElementById("menu-toggle");
+    if (mobileNav && mobileNav.classList.contains("is-open")) {
+      mobileNav.classList.remove("is-open");
+      if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  /* 2. Cursor Spotlight Glow & Scroll Reveal */
   document.querySelectorAll(".bento-card").forEach((card) => {
     card.addEventListener("mousemove", (e) => {
       const r = card.getBoundingClientRect();
@@ -1540,197 +1616,345 @@ a:hover { color: #6ee7b7; }
           }
         });
       },
-      { threshold: 0.06 }
+      { threshold: 0.05 }
     );
     reveals.forEach((el) => revObs.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  /* 2. Mobile Menu */
+  /* 3. Mobile Menu */
   const menuBtn = document.getElementById("menu-toggle");
   const mobileNav = document.getElementById("mobile-nav");
   if (menuBtn && mobileNav) {
-    const closeMenu = () => {
-      mobileNav.classList.remove("is-open");
-      menuBtn.setAttribute("aria-expanded", "false");
-    };
     menuBtn.addEventListener("click", () => {
       const open = mobileNav.classList.toggle("is-open");
       menuBtn.setAttribute("aria-expanded", String(open));
     });
-    mobileNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMenu));
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && mobileNav.classList.contains("is-open")) closeMenu();
+      if (e.key === "Escape" && mobileNav.classList.contains("is-open")) {
+        mobileNav.classList.remove("is-open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      }
     });
   }
 
-  /* 3. Active Section Scrollspy */
-  const navLinks = Array.from(document.querySelectorAll(".nav-desktop a[data-nav]"));
-  if (navLinks.length && "IntersectionObserver" in window) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.id;
-            navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.nav === id));
-          }
-        });
-      },
-      { rootMargin: "-35% 0px -55% 0px" }
-    );
-    navLinks.forEach((a) => {
-      const target = document.getElementById(a.dataset.nav);
-      if (target) obs.observe(target);
-    });
-  }
-
-  /* 4. Hero Scope Canvas */
-  const heroCanvas = document.getElementById("hero-scope");
-  if (heroCanvas) {
-    const ctx = heroCanvas.getContext("2d");
-    const modeBtns = Array.from(document.querySelectorAll("[data-scope-mode]"));
-    const pauseBtn = document.getElementById("scope-pause");
-    const titleEl = document.getElementById("scope-title");
-    const ch1Label = document.getElementById("ch1-label");
-    const ch2Label = document.getElementById("ch2-label");
-    const ch1Val = document.getElementById("ch1-val");
-    const ch2Val = document.getElementById("ch2-val");
-    const metaEl = document.getElementById("scope-meta");
-
-    let mode = "fpga";
-    let paused = false;
-    let t = 0;
-    let hoverX = null;
-
-    modeBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        mode = btn.dataset.scopeMode;
-        modeBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
-        if (mode === "fpga") {
-          titleEl.textContent = "Simulated Preview · DE2-115 Bench";
-          ch1Label.textContent = "M1";
-          ch2Label.textContent = "M2";
-          metaEl.textContent = "10 Hz UART · 0xA55A";
-        } else {
-          titleEl.textContent = "Simulated Preview · GR86 @ Lime Rock";
-          ch1Label.textContent = "Speed";
-          ch2Label.textContent = "Throttle";
-          metaEl.textContent = "60 Hz IBT · 13 ch";
-        }
-      });
-    });
-
-    if (pauseBtn) {
-      pauseBtn.addEventListener("click", () => {
-        paused = !paused;
-        pauseBtn.textContent = paused ? "Resume" : "Pause";
-        pauseBtn.setAttribute("aria-pressed", String(paused));
-      });
-    }
-
-    heroCanvas.addEventListener("mousemove", (e) => {
-      const r = heroCanvas.getBoundingClientRect();
-      hoverX = (e.clientX - r.left) / r.width;
-    });
-    heroCanvas.addEventListener("mouseleave", () => { hoverX = null; });
-
-    function samplePair(u, phase) {
-      if (mode === "fpga") {
-        const s1 = 0.56 + 0.16 * Math.sin((u * 5 + phase) * 1.5) + 0.04 * Math.sin((u * 12 + phase) * 2);
-        const s2 = 0.52 + 0.15 * Math.sin((u * 5 + phase - 0.35) * 1.5) + 0.03 * Math.cos((u * 8 + phase) * 1.6);
-        return [s1, s2];
-      }
-      const lap = (u * 2.1 + phase * 0.18) % 1;
-      const spd = 0.25 + 0.55 * Math.sin(lap * Math.PI) * 0.92;
-      const thr = lap < 0.62 ? 0.84 : lap < 0.78 ? 0.14 : 0.72;
-      return [spd, thr];
-    }
-
-    function drawHeroScope() {
-      const w = heroCanvas.width;
-      const h = heroCanvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= w; x += w / 6) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let y = 0; y <= h; y += h / 3) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-
-      const pts = 140;
-      const drawChannel = (idx, color, fillAlpha) => {
-        ctx.beginPath();
-        for (let i = 0; i <= pts; i++) {
-          const u = i / pts;
-          const val = samplePair(u, t)[idx];
-          const x = u * w;
-          const y = h - 14 - val * (h - 28);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fillStyle = fillAlpha;
-        ctx.fill();
-      };
-
-      drawChannel(0, "#34d399", "rgba(52, 211, 153, 0.08)");
-      drawChannel(1, "#38bdf8", "rgba(56, 189, 248, 0.05)");
-
-      const probe = hoverX !== null ? hoverX : 0.88;
-      const [v1, v2] = samplePair(probe, t);
-
-      if (hoverX !== null) {
-        const px = hoverX * w;
-        ctx.strokeStyle = "rgba(255,255,255,0.35)";
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      if (mode === "fpga") {
-        ch1Val.textContent = Math.round(120 + v1 * 180) + " RPM";
-        ch2Val.textContent = Math.round(120 + v2 * 180) + " RPM";
-      } else {
-        ch1Val.textContent = `${Math.round(48 + v1 * 76)} mph`;
-        ch2Val.textContent = `${Math.round(v2 * 100)}%`;
-      }
-
-      if (!paused) t += 0.011;
-      requestAnimationFrame(drawHeroScope);
-    }
-    requestAnimationFrame(drawHeroScope);
-  }
-
-  /* 5. Interactive 15-Phase Roadmap (Synced to Real v0.2.0 + Phase 3 Repo State) */
+  /* 4. iRacing-Only 15-Phase Data & Dedicated Phase Sub-Pages */
   const phases = [
-    { n: 1, title: "Environment & Telemetry Acquisition", desc: "COMPLETE (v0.1.0, commit 8551dfc) — Auto IBT discovery, 13-channel extraction across 22,325 samples (290,225 measurements), and CSV round-trip integrity.", state: "done" },
-    { n: 2, title: "Telemetry File Parser (parse_ibt)", desc: "COMPLETE (v0.2.0, commit 65f3ba0) — Standardized channel naming, engineering unit conversions, track/car metadata, and TelemetryRecording container.", state: "done" },
-    { n: 3, title: "Data Cleaning, Validation & SQL Storage", desc: "IN PROGRESS (commit 8c55bfa) — Implemented telemetry_cleaner.py for redundant samples, timestamp discontinuities, and non-finite checks; 20/20 pytest tests passing.", state: "active" },
-    { n: 4, title: "Lap Segmentation & Filtering", desc: "Planned: automatic lap/out-lap splitting with OnPitRoad and incident-count filtering.", state: "planned" },
-    { n: 5, title: "Core Telemetry Plotting", desc: "Planned: synchronized speed, throttle, brake, steering, and gear visualizations.", state: "planned" },
-    { n: 6, title: "Distance Alignment", desc: "Planned: resampling channels onto uniform LapDist / LapDistPct grids.", state: "planned" },
-    { n: 7, title: "Reference Lap & Time Delta", desc: "Planned: distance-aligned delta-T calculation comparing any iRacing lap against a reference lap.", state: "planned" },
-    { n: 8, title: "Track Mapping & Corner Segmentation", desc: "Planned: automatic corner detection and circuit map overlays.", state: "planned" },
-    { n: 9, title: "Corner Performance Analysis", desc: "Planned: braking point, apex minimum speed, and exit traction loss attribution.", state: "planned" },
-    { n: 10, title: "Driver Consistency & Statistics", desc: "Planned: SQL-backed variance metrics across stints and sessions.", state: "planned" },
-    { n: 11, title: "Vehicle Dynamics Modeling", desc: "Planned: understeer gradient, friction-circle usage, and balance quantification.", state: "planned" },
-    { n: 12, title: "Setup Comparison Experiments", desc: "Planned: SQL-backed setup diffs mapped directly to sector time gains.", state: "planned" },
-    { n: 13, title: "Interactive Dash / Plotly App", desc: "Planned: unified interactive telemetry analysis workspace.", state: "planned" },
-    { n: 14, title: "Automated Engineering Reports", desc: "Planned: prioritized driver & setup debrief recommendations.", state: "planned" },
-    { n: 15, title: "System Validation & Release", desc: "Planned: multi-dataset regression tests and v1.0 documentation.", state: "planned" }
+    {
+      n: 1,
+      title: "Environment & Telemetry Acquisition",
+      shortDesc: "COMPLETE (v0.1.0, commit 8551dfc) — Auto iRacing IBT discovery, 13-channel extraction across 22,325 samples (290,225 measurements), and CSV round-trip integrity.",
+      statusLabel: "Complete · v0.1.0",
+      state: "done",
+      summary: "Established the reproducible Python project structure, iRacing binary discovery via PyIRSDK, required-channel validation, sample alignment, and verified CSV export using a real 60 Hz Toyota GR86 recording at Lime Rock Park Grand Prix (2,336 m).",
+      metrics: [["287", "IBT channels discovered"], ["22,325", "Samples captured (60 Hz)"], ["290,225", "Measurements preserved"]],
+      items: [
+        "Automatic iRacing .ibt discovery inside data/raw/ while preserving originals unchanged",
+        "Explicit validation of 13 required channels before extraction (reporting all missing names together)",
+        "Sample-count alignment check against SessionTime reference length",
+        "Pandas DataFrame construction and exact CSV round-trip integrity verification",
+        "Initial timestamp interval statistics, missing/non-finite checks, and quality report",
+        "Baseline version tagged v0.1.0 (commit 8551dfc)"
+      ],
+      specs: [
+        ["Primary Module", "src/acquisition/ibt_reader.py", "IBT binary reader & integrity checks"],
+        ["Reference Dataset", "Toyota GR86 · Lime Rock Park GP", "2,336 m circuit, nominal 60 Hz"],
+        ["Version / Commit", "v0.1.0 · 8551dfc", "Completed December 21, 2026"]
+      ]
+    },
+    {
+      n: 2,
+      title: "iRacing Telemetry File Parser",
+      shortDesc: "COMPLETE (v0.2.0, commit 65f3ba0) — Standardized channel naming, SI unit conversions, track/car metadata extraction, and reusable parse_ibt() interface.",
+      statusLabel: "Complete · v0.2.0",
+      state: "done",
+      summary: "Refactored acquisition logic into a clean, reusable parse_ibt() API returning a structured TelemetryRecording container with standardized snake_case channel names, normalized SI engineering units, and full iRacing session metadata.",
+      metrics: [["parse_ibt()", "Reusable parser API"], ["SI Units", "m/s · rad · rpm · m"], ["15 / 15", "Phase 2 pytest baseline"]],
+      items: [
+        "Mapped native iRacing headers via IRACING_CHANNEL_MAP to standardized names",
+        "Implemented unit normalization factors (km/h & mph → m/s, deg → rad, rad/s → rpm, % → fraction)",
+        "Extracted track, player vehicle, and session metadata from iRacing headers",
+        "Created structured TelemetryRecording data container (telemetry_df, metadata, channel_units, quality_report)",
+        "Added dynamic required and optional channel schema validation",
+        "Finalized Phase 2 docs and tagged v0.2.0 (commit 65f3ba0)"
+      ],
+      specs: [
+        ["Primary Modules", "ibt_reader.py · telemetry_recording.py", "Reusable parser & recording container"],
+        ["Test Coverage", "test_channel_validation · test_unit_normalization · test_ibt_parser", "15 tests passing at Phase 2 baseline"],
+        ["Version / Commit", "v0.2.0 · 65f3ba0", "Committed December 2026"]
+      ]
+    },
+    {
+      n: 3,
+      title: "Data Cleaning, Validation & SQL Storage",
+      shortDesc: "IN PROGRESS (commit 8c55bfa) — Implemented telemetry_cleaner.py for redundant samples, timestamp discontinuities, and non-finite checks; 20/20 pytest tests passing.",
+      statusLabel: "In Progress · Phase 3",
+      state: "active",
+      summary: "Builds non-destructive iRacing data cleaning and discontinuity segmentation in src/processing/telemetry_cleaner.py before introducing SQL storage for processed sessions and downstream lap queries.",
+      metrics: [["5 Functions", "telemetry_cleaner.py"], ["20 / 20", "Pytest passing (1.59s)"], ["1.5× Gap", "Discontinuity threshold"]],
+      items: [
+        "prepare_cleaning_data() deep-copies telemetry and preserves original source_sample indices",
+        "analyze_timestamp_quality() flags invalid, duplicate, backward, irregular (>10%), and redundant samples",
+        "remove_redundant_samples() drops exact consecutive duplicates without mutating raw data",
+        "analyze_missing_data() counts NaN and infinite measurements per sample row",
+        "analyze_discontinuities() assigns contiguous zero-based segment_id boundaries across gaps and conflicts",
+        "Next: finalize SQL storage schema and multi-session ingestion pipeline"
+      ],
+      specs: [
+        ["Primary Module", "src/processing/telemetry_cleaner.py", "Committed in 8c55bfa"],
+        ["Reference Anomalies", "9 dupes · 1 backward · 26 irregular · 16 gaps", "All preserved & accurately flagged"],
+        ["Automated Tests", "tests/test_telemetry_cleaner.py", "20 / 20 total pytest suite passing"]
+      ]
+    },
+    {
+      n: 4,
+      title: "Lap Segmentation & Filtering",
+      shortDesc: "Planned: automatic iRacing lap and out-lap splitting with OnPitRoad and incident-count filtering.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Splits continuous cleaned iRacing telemetry segments into individual laps, separating flying laps from out-laps, in-laps, pit-road activity, and incident-affected laps.",
+      metrics: [["lap_number", "Boundary channel"], ["OnPitRoad", "Pit-lap filter"], ["Incidents", "Clean-lap flag"]],
+      items: [
+        "Detect lap boundaries using cleaned lap_number transitions and continuous segment_id",
+        "Classify out-laps, in-laps, incomplete laps, and pit-road segments via on_pit_road",
+        "Flag incident laps whenever driver_incident_count increases",
+        "Compute verified per-lap durations cross-checked against last_lap_time",
+        "Persist clean lap index metadata for fast filtering and comparison"
+      ],
+      specs: [
+        ["Target Module", "src/processing/lap_segmentation.py", "Planned Phase 4"],
+        ["Inputs", "Cleaned iRacing DataFrame & segment_id", "Output of Phase 3"],
+        ["Outputs", "Indexed, classified flying-lap records", "Feeds plotting & alignment"]
+      ]
+    },
+    {
+      n: 5,
+      title: "Core Telemetry Plotting",
+      shortDesc: "Planned: synchronized iRacing speed, throttle, brake, steering, RPM, and gear trace visualizations.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Generates crisp, multi-channel time-series plots linking driver inputs directly to vehicle response for any selected iRacing lap.",
+      metrics: [["6+ Traces", "Synchronized subplots"], ["60 Hz", "Native sample rate"], ["Export", "Saved to outputs/"]],
+      items: [
+        "Plot aligned vehicle_speed, throttle, brake, steering_wheel_angle, engine_speed, and gear",
+        "Overlay two iRacing laps visually for rapid qualitative comparison",
+        "Highlight braking zones, full-throttle stretches, and gear-shift points",
+        "Export clean static engineering figures into outputs/ separate from source data"
+      ],
+      specs: [
+        ["Target Module", "src/visualization/", "Planned Phase 5"],
+        ["Key Channels", "Speed, Throttle, Brake, Steering, RPM, Gear", "Standardized SI units"],
+        ["Validation", "Visual alignment against raw SessionTime", "No fabricated smoothing"]
+      ]
+    },
+    {
+      n: 6,
+      title: "Distance Alignment",
+      shortDesc: "Planned: resampling iRacing channels onto uniform lap_distance and lap_progress grids.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Converts time-indexed iRacing laps onto a shared spatial grid using lap_distance (m) and lap_progress (0–1) so every braking point and apex aligns meter-for-meter across laps of different speeds.",
+      metrics: [["lap_distance", "Meters around track"], ["lap_progress", "Normalized 0–1"], ["Uniform", "Spatial resampling"]],
+      items: [
+        "Verify monotonic lap_distance progression inside each continuous lap",
+        "Resample continuous channels (speed, throttle, brake, steering) via interpolation",
+        "Handle discrete signals (gear, flags) safely without invalid fractional values",
+        "Quantify interpolation error to ensure fidelity around sharp braking transitions"
+      ],
+      specs: [
+        ["Target Module", "src/processing/distance_alignment.py", "Planned Phase 6"],
+        ["Primary Key", "lap_distance (m) / lap_progress", "Lime Rock reference: 2,336 m"],
+        ["Outputs", "Distance-aligned multi-lap arrays", "Enables accurate Delta-T math"]
+      ]
+    },
+    {
+      n: 7,
+      title: "Reference Lap & Time Delta",
+      shortDesc: "Planned: distance-aligned cumulative Delta-T calculation comparing any iRacing lap against a reference lap.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Computes cumulative and instantaneous time gain/loss between a target lap and a reference lap (such as session best or theoretical best) along the entire iRacing circuit.",
+      metrics: [["Δt(s)", "Cumulative delta"], ["dΔt/ds", "Time-loss slope"], ["SQL", "Lap retrieval"]],
+      items: [
+        "Integrate inverse speed (ds / v) along aligned distance grids to compute cumulative Delta-T",
+        "Compute local delta gradient to pinpoint exact zones of time loss or gain",
+        "Select reference laps programmatically (fastest clean lap, median lap, or user choice)",
+        "Cross-check integrated lap time against recorded iRacing lap timing"
+      ],
+      specs: [
+        ["Target Module", "src/analysis/time_delta.py", "Planned Phase 7"],
+        ["Inputs", "Phase 6 distance-aligned iRacing laps", "Requires continuous clean laps"],
+        ["Outputs", "Delta-T curves & ranked loss intervals", "Feeds corner attribution"]
+      ]
+    },
+    {
+      n: 8,
+      title: "Track Mapping & Corner Segmentation",
+      shortDesc: "Planned: automatic iRacing corner detection, braking/apex/exit markers, and track map overlays.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Builds circuit geometry maps and segments each iRacing track into named straights and corners with repeatable entry, apex, and exit distance windows.",
+      metrics: [["Corners", "Repeatable segments"], ["Zones", "Entry · Apex · Exit"], ["Track Map", "Spatial overlay"]],
+      items: [
+        "Detect corner zones using speed minima, steering curvature, and braking onset",
+        "Define consistent entry, braking, minimum-speed apex, and exit distance markers",
+        "Support reusable circuit definition files for each iRacing track",
+        "Overlay Delta-T loss heatmaps directly onto the track map"
+      ],
+      specs: [
+        ["Target Module", "src/analysis/track_mapping.py", "Planned Phase 8"],
+        ["First Circuit", "Lime Rock Park GP (2,336 m)", "Expandable to other iRacing tracks"],
+        ["Outputs", "Corner boundary definitions & track plots", "Inputs for corner metrics"]
+      ]
+    },
+    {
+      n: 9,
+      title: "Corner Performance Analysis",
+      shortDesc: "Planned: braking point, minimum apex speed, trail-braking, and throttle-exit loss attribution per corner.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Breaks down every corner of an iRacing lap into actionable driver metrics — identifying whether time was lost under braking, at mid-corner minimum speed, or on corner exit.",
+      metrics: [["Braking", "Point & peak pressure"], ["Apex", "Min corner speed"], ["Exit", "Throttle pickup"]],
+      items: [
+        "Extract braking initiation point, release point, and peak brake magnitude",
+        "Calculate apex minimum speed and apex distance relative to the reference lap",
+        "Quantify coast time, throttle pickup delay, and exit speed gain",
+        "Rank corners by total seconds lost to prioritize driver coaching focus"
+      ],
+      specs: [
+        ["Target Module", "src/analysis/corner_analysis.py", "Planned Phase 9"],
+        ["Inputs", "Corner windows + aligned iRacing laps", "Phases 6–8 outputs"],
+        ["Outputs", "Structured per-corner metric table", "Feeds reporting & dashboard"]
+      ]
+    },
+    {
+      n: 10,
+      title: "Driver Consistency & Statistics",
+      shortDesc: "Planned: SQL-backed variance and repeatability metrics across iRacing stints and sessions.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Aggregates corner and lap metrics across multi-lap iRacing stints stored in SQL to distinguish repeatable pace from one-off mistakes and quantify tire/fuel evolution.",
+      metrics: [["SQL", "Stint queries"], ["Variance", "Lap & corner spread"], ["Trends", "Stint degradation"]],
+      items: [
+        "Query clean laps across sessions using SQL for fast statistical aggregation",
+        "Measure standard deviation and interquartile range of lap times and corner speeds",
+        "Track braking-point and throttle-pickup scatter to expose consistency bottlenecks",
+        "Estimate theoretical best lap from best repeatable sector performances"
+      ],
+      specs: [
+        ["Target Module", "src/analysis/consistency.py", "Planned Phase 10"],
+        ["Storage", "SQL database from Phase 3", "Multi-session historical queries"],
+        ["Outputs", "Stint summaries & repeatability scores", "Highlights highest-leverage gains"]
+      ]
+    },
+    {
+      n: 11,
+      title: "Vehicle Dynamics Modeling",
+      shortDesc: "Planned: understeer/oversteer balance, friction-circle usage, and load-transfer diagnostics for iRacing cars.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Extends driver analysis into engineering balance diagnostics by adding optional iRacing chassis/IMU/wheel channels to evaluate grip utilization and handling balance.",
+      metrics: [["G-G Plot", "Friction circle"], ["Balance", "Understeer gradient"], ["Optional Ch", "Dynamic schema"]],
+      items: [
+        "Build lateral vs. longitudinal acceleration (G-G) friction-circle utilization plots",
+        "Estimate neutral-steer vs. actual steering angle to quantify understeer/oversteer",
+        "Analyze yaw behavior and combined braking-turning trail-brake efficiency",
+        "Gracefully enable optional iRacing channels per car without breaking core analysis"
+      ],
+      specs: [
+        ["Target Module", "src/analysis/vehicle_dynamics.py", "Planned Phase 11"],
+        ["Optional Channels", "LatAccel, LongAccel, YawRate, wheel speeds", "Checked via Phase 2 schema"],
+        ["Outputs", "Balance & grip-utilization diagnostics", "Supports setup decisions"]
+      ]
+    },
+    {
+      n: 12,
+      title: "Setup Comparison Experiments",
+      shortDesc: "Planned: SQL-backed iRacing setup A/B diffs mapped directly to sector time and balance changes.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Links car setup snapshots directly to measured on-track iRacing results so setup changes are evaluated with controlled, evidence-based comparisons rather than guesswork.",
+      metrics: [["A/B Diff", "Setup deltas"], ["SQL", "Experiment log"], ["Correlation", "Pace & balance"]],
+      items: [
+        "Parse and version setup parameters alongside session metadata in SQL",
+        "Generate structured parameter diffs between baseline and candidate iRacing setups",
+        "Compare stint pace, corner balance, and consistency across controlled runs",
+        "Flag confounding variables (track temp, fuel load, tire age, wind)"
+      ],
+      specs: [
+        ["Target Module", "src/analysis/setup_comparison.py", "Planned Phase 12"],
+        ["Storage", "SQL experiment & setup tables", "Cross-session A/B tracking"],
+        ["Outputs", "Setup-vs-performance comparison reports", "Feeds automated recommendations"]
+      ]
+    },
+    {
+      n: 13,
+      title: "Interactive Dash / Plotly App",
+      shortDesc: "Planned: unified interactive iRacing telemetry web workspace built with Dash and Plotly.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Brings acquisition, lap selection, synchronized trace zooming, Delta-T overlays, track maps, and corner tables together inside a single interactive Dash/Plotly application.",
+      metrics: [["Dash", "Web app shell"], ["Plotly", "Interactive traces"], ["Linked", "Zoom & hover sync"]],
+      items: [
+        "Session and lap selector backed directly by SQL queries",
+        "Synchronized zoom/hover across speed, throttle, brake, steering, and Delta-T plots",
+        "Interactive circuit map linked to cursor distance along the lap",
+        "Integrated corner breakdown table and setup comparison view"
+      ],
+      specs: [
+        ["Target Module", "src/application/", "Planned Phase 13"],
+        ["Stack", "Python · Dash · Plotly · SQL", "Connects Phases 3–12 modules"],
+        ["Goal", "Fast, single-workspace engineering review", "Zero manual CSV wrangling"]
+      ]
+    },
+    {
+      n: 14,
+      title: "Automated Engineering Reports",
+      shortDesc: "Planned: prioritized iRacing driver coaching and setup debrief reports generated from telemetry.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Synthesizes time-delta, corner, consistency, dynamics, and setup findings into concise, ranked engineering debrief reports explaining where time is lost and why.",
+      metrics: [["Ranked", "Top loss corners"], ["Evidence", "Backed by metrics"], ["Export", "Shareable summary"]],
+      items: [
+        "Rank corners and phases by quantified time loss and repeatability",
+        "Pair every observation with supporting measurements (speed, brake point, delta)",
+        "Separate driver-technique opportunities from car-balance/setup trends",
+        "Generate clean exportable summaries saved under outputs/"
+      ],
+      specs: [
+        ["Target Module", "src/reporting/", "Planned Phase 14"],
+        ["Inputs", "Corner, consistency, dynamics & setup outputs", "Phases 9–12"],
+        ["Outputs", "Prioritized engineering debrief report", "Traceable to source samples"]
+      ]
+    },
+    {
+      n: 15,
+      title: "System Validation & Release",
+      shortDesc: "Planned: multi-dataset iRacing regression testing, validation audit, and v1.0 documentation.",
+      statusLabel: "Planned",
+      state: "planned",
+      summary: "Verifies the complete end-to-end iRacing pipeline across multiple cars and circuits with automated regression tests, performance benchmarks, and polished technical documentation.",
+      metrics: [["Multi-Car", "iRacing test suite"], ["End-to-End", "Pipeline CI checks"], ["v1.0", "Release docs"]],
+      items: [
+        "Run full acquisition-to-report tests across multiple iRacing cars and tracks",
+        "Verify edge cases: missing optional channels, short sessions, and corrupted gaps",
+        "Benchmark parser, SQL query, and dashboard responsiveness on large sessions",
+        "Finalize architecture docs, TDD alignment, and portfolio release notes"
+      ],
+      specs: [
+        ["Target Scope", "tests/ · docs/ · README.md", "Planned Phase 15"],
+        ["Milestone", "v1.0 Release", "Verified iRacing-only platform"],
+        ["Deliverable", "Validated end-to-end engineering portfolio piece", "Reproducible setup"]
+      ]
+    }
   ];
 
+  // Home page flagship roadmap dots
   const stripEl = document.getElementById("phase-strip");
   const pTitle = document.getElementById("phase-title");
   const pDesc = document.getElementById("phase-desc");
+  const pOpenBtn = document.getElementById("phase-open-btn");
 
   if (stripEl) {
     phases.forEach((p, idx) => {
@@ -1749,14 +1973,167 @@ a:hover { color: #6ee7b7; }
         });
         btn.classList.add("is-selected");
         btn.setAttribute("aria-selected", "true");
-        pTitle.textContent = `Phase ${String(p.n).padStart(2, "0")} — ${p.title}`;
-        pDesc.textContent = p.desc;
+        if (pTitle) pTitle.textContent = `Phase ${String(p.n).padStart(2, "0")} — ${p.title}`;
+        if (pDesc) pDesc.textContent = p.shortDesc;
+        if (pOpenBtn) {
+          pOpenBtn.textContent = `Open Phase ${String(p.n).padStart(2, "0")} page →`;
+          pOpenBtn.dataset.phase = String(p.n);
+        }
       });
       stripEl.appendChild(btn);
     });
   }
 
-  /* 6. Project Category Filters */
+  // Telemetry Platform dedicated phase sub-pages
+  const telNavBar = document.getElementById("tel-phase-nav-pills");
+  const telOverviewPane = document.getElementById("tel-overview-pane");
+  const telPhasePane = document.getElementById("tel-phase-pane");
+  const telOverviewBtn = document.getElementById("tel-nav-overview-btn");
+  const telRoadmapTbody = document.getElementById("tel-roadmap-tbody");
+
+  function statusBadgeHtml(p) {
+    if (p.state === "done") return `<span class="badge">${p.statusLabel}</span>`;
+    if (p.state === "active") return `<span class="badge is-amber">${p.statusLabel}</span>`;
+    return `<span class="mono" style="font-size:12px; color:var(--muted);">${p.statusLabel}</span>`;
+  }
+
+  function renderTelemetryPhase(phaseNum) {
+    const p = phases.find((item) => item.n === phaseNum);
+    if (!p || !telPhasePane) return;
+
+    const prev = phaseNum > 1 ? phaseNum - 1 : null;
+    const next = phaseNum < phases.length ? phaseNum + 1 : null;
+    const pad = (n) => String(n).padStart(2, "0");
+
+    const listCls = p.state === "done" ? "phase-list is-done" : p.state === "active" ? "phase-list is-active" : "phase-list";
+
+    telPhasePane.innerHTML = `
+      <div class="phase-page-top">
+        <button class="back-link" type="button" data-tel-phase="overview" style="margin:0;">&larr; Telemetry Overview</button>
+        <div class="phase-pager">
+          ${prev ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${prev}">&larr; Phase ${pad(prev)}</button>` : ""}
+          ${next ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${next}">Phase ${pad(next)} &rarr;</button>` : ""}
+        </div>
+      </div>
+
+      <article class="bento-card phase-detail-card">
+        <div class="phase-detail-header">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="kicker" style="margin:0;">iRacing Telemetry Platform &middot; Phase ${pad(p.n)} of 15</span>
+            ${statusBadgeHtml(p)}
+          </div>
+          <h3>Phase ${pad(p.n)} &mdash; ${p.title}</h3>
+          <p>${p.summary}</p>
+        </div>
+
+        <div class="phase-metrics-grid">
+          ${p.metrics.map(([v, k]) => `<div class="phase-metric-box"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("")}
+        </div>
+
+        <div>
+          <div class="phase-section-label">${p.state === "done" ? "Completed Work" : p.state === "active" ? "Active & Next Work" : "Planned Deliverables"}</div>
+          <ul class="${listCls}">
+            ${p.items.map((it) => `<li><span>${it}</span></li>`).join("")}
+          </ul>
+        </div>
+
+        <div>
+          <div class="phase-section-label">Phase Specifications</div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Attribute</th><th>Value</th><th>Notes</th></tr></thead>
+              <tbody>
+                ${p.specs.map(([a, b, c]) => `<tr><td>${a}</td><td><code>${b}</code></td><td>${c}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="phase-footer-nav">
+          <div>
+            ${prev ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${prev}">&larr; Phase ${pad(prev)}: ${phases[prev - 1].title}</button>` : `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="overview">&larr; Back to Overview</button>`}
+          </div>
+          <div>
+            ${next ? `<button class="btn btn-primary btn-sm" type="button" data-tel-phase="${next}">Phase ${pad(next)}: ${phases[next - 1].title} &rarr;</button>` : `<button class="btn btn-primary btn-sm" type="button" data-tel-phase="overview">Back to Overview</button>`}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function openTelemetryPhase(target) {
+    if (!telOverviewPane || !telPhasePane) return;
+    const isOverview = target === "overview" || target === null || target === undefined;
+
+    if (telOverviewBtn) {
+      telOverviewBtn.classList.toggle("is-selected", isOverview);
+      telOverviewBtn.setAttribute("aria-selected", String(isOverview));
+    }
+    if (telNavBar) {
+      telNavBar.querySelectorAll(".phase-dot").forEach((btn) => {
+        const active = !isOverview && Number(btn.dataset.telPhase) === Number(target);
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    if (isOverview) {
+      telPhasePane.classList.remove("is-active");
+      telOverviewPane.classList.add("is-active");
+    } else {
+      renderTelemetryPhase(Number(target));
+      telOverviewPane.classList.remove("is-active");
+      telPhasePane.classList.add("is-active");
+    }
+
+    if (window.history && window.history.replaceState) {
+      if (views.length && document.getElementById("view-telemetry")?.classList.contains("is-active")) {
+        window.history.replaceState(null, "", isOverview ? "#telemetry" : `#telemetry/phase-${target}`);
+      } else if (!views.length) {
+        window.history.replaceState(null, "", isOverview ? "#overview" : `#phase-${target}`);
+      }
+    }
+
+    const navWrap = document.getElementById("tel-phase-nav");
+    if (navWrap && !isOverview) {
+      navWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  if (telNavBar) {
+    phases.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "phase-dot" + (p.state === "done" ? " is-done" : p.state === "active" ? " is-active" : "");
+      btn.dataset.telPhase = String(p.n);
+      btn.textContent = String(p.n).padStart(2, "0");
+      btn.setAttribute("aria-label", `Open Phase ${p.n}: ${p.title}`);
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", "false");
+      telNavBar.appendChild(btn);
+    });
+  }
+
+  if (telRoadmapTbody) {
+    telRoadmapTbody.innerHTML = phases.map((p) => `
+      <tr>
+        <td class="mono" style="white-space:nowrap;">Phase ${String(p.n).padStart(2, "0")}</td>
+        <td><strong>${p.title}</strong></td>
+        <td>${statusBadgeHtml(p)}</td>
+        <td style="text-align:right;"><button class="roadmap-row-btn" type="button" data-tel-phase="${p.n}">Open &rarr;</button></td>
+      </tr>
+    `).join("");
+  }
+
+  document.addEventListener("click", (e) => {
+    const phaseBtn = e.target.closest("[data-tel-phase]");
+    if (!phaseBtn) return;
+    e.preventDefault();
+    const t = phaseBtn.dataset.telPhase;
+    openTelemetryPhase(t === "overview" ? "overview" : Number(t));
+  });
+
+  /* 5. Project Category Filters */
   const filterBtns = Array.from(document.querySelectorAll(".filter-pill"));
   const projectCards = Array.from(document.querySelectorAll(".project-card"));
 
@@ -1771,173 +2148,7 @@ a:hover { color: #6ee7b7; }
     });
   });
 
-  /* 7. Signal Explorer Lab (Real 0xA5 0x5A Sync Header + 250ms Timeout Spec) */
-  const labCanvas = document.getElementById("lab-canvas");
-  if (labCanvas) {
-    const lctx = labCanvas.getContext("2d");
-    const tabBtns = Array.from(document.querySelectorAll(".lab-tab"));
-    const labRpm = document.getElementById("lab-rpm");
-    const labState = document.getElementById("lab-state");
-    const labLeds = document.getElementById("lab-leds");
-    const labFrame = document.getElementById("lab-frame");
-    const labChecksum = document.getElementById("lab-checksum");
-    const labTime = document.getElementById("lab-time");
-
-    let scenario = "normal";
-    let cursorU = 0.5;
-
-    function evalScenario(u) {
-      if (scenario === "normal") {
-        return {
-          m1: 152 + 18 * Math.sin(u * Math.PI * 3),
-          m2: 148 + 16 * Math.sin(u * Math.PI * 3 - 0.18),
-          fault: false,
-          recovering: false
-        };
-      }
-      if (scenario === "timeout") {
-        return {
-          m1: 154 + 10 * Math.sin(u * Math.PI * 4),
-          m2: u < 0.36 ? 150 + 9 * Math.sin(u * Math.PI * 4) : 0,
-          fault: u >= 0.36,
-          recovering: false
-        };
-      }
-      const m1 = 152 + 12 * Math.sin(u * Math.PI * 3.5);
-      let m2 = 149;
-      if (u >= 0.28 && u < 0.58) m2 = 0;
-      else if (u >= 0.58) m2 = Math.min(149, ((u - 0.58) / 0.22) * 149);
-      return { m1, m2, fault: u >= 0.28 && u < 0.58, recovering: u >= 0.58 && u < 0.78 };
-    }
-
-    function updateReadout(u) {
-      const s = evalScenario(u);
-      const r1 = Math.round(s.m1);
-      const r2 = Math.round(s.m2);
-      labRpm.innerHTML = `${r1.toLocaleString()} <span style="color:${s.fault ? "#f87171" : "#38bdf8"}; font-size:16px">/ ${r2.toLocaleString()}</span>`;
-      labTime.textContent = `t = ${(u * 10).toFixed(2)} s`;
-
-      const leds = Array.from(labLeds.querySelectorAll(".led"));
-      leds.forEach((l) => (l.className = "led"));
-      if (s.fault) {
-        labState.textContent = "TIMEOUT (>250 ms) · M2 FAULT";
-        labState.style.color = "#f87171";
-        leds[1].classList.add("on-green");
-        leds[7].classList.add("on-red");
-        leds[8].classList.add("on-amber");
-      } else if (s.recovering) {
-        labState.textContent = "RECOVERING · EDGE SYNC";
-        labState.style.color = "#fbbf24";
-        leds[1].classList.add("on-green");
-        leds[4].classList.add("on-amber");
-        leds[8].classList.add("on-amber");
-      } else {
-        labState.textContent = "WITHIN TARGET · NOMINAL";
-        labState.style.color = "#34d399";
-        leds[1].classList.add("on-green");
-        leds[5].classList.add("on-green");
-      }
-
-      // Real little-endian framing matching Python/protocol.py (Sync: 0xA5 0x5A)
-      const lo1 = (r1 & 0xff).toString(16).padStart(2, "0").toUpperCase();
-      const hi1 = ((r1 >> 8) & 0xff).toString(16).padStart(2, "0").toUpperCase();
-      const lo2 = (r2 & 0xff).toString(16).padStart(2, "0").toUpperCase();
-      const hi2 = ((r2 >> 8) & 0xff).toString(16).padStart(2, "0").toUpperCase();
-      const flags = s.fault ? 0x0A : s.recovering ? 0x06 : 0x0E;
-      const flHex = flags.toString(16).padStart(2, "0").toUpperCase();
-      const chk = (0x80 ^ 0x05 ^ (r1 & 0xff) ^ ((r1 >> 8) & 0xff) ^ (r2 & 0xff) ^ ((r2 >> 8) & 0xff) ^ flags)
-        .toString(16).padStart(2, "0").toUpperCase();
-      labFrame.textContent = `A5 5A 80 05 ${lo1} ${hi1} ${lo2} ${hi2} ${flHex} ${chk}`;
-      labChecksum.textContent = `XOR checksum: 0x${chk} VALID (10 Hz binary)`;
-      labChecksum.style.color = s.fault ? "#f87171" : "#34d399";
-    }
-
-    function drawLab() {
-      const w = labCanvas.width;
-      const h = labCanvas.height;
-      lctx.clearRect(0, 0, w, h);
-
-      lctx.strokeStyle = "rgba(255,255,255,0.045)";
-      lctx.lineWidth = 1;
-      for (let i = 1; i < 10; i++) {
-        const x = (i / 10) * w;
-        lctx.beginPath(); lctx.moveTo(x, 0); lctx.lineTo(x, h); lctx.stroke();
-      }
-      for (let j = 0; j <= 4; j++) {
-        const y = 20 + (j / 4) * (h - 40);
-        lctx.beginPath(); lctx.moveTo(0, y); lctx.lineTo(w, y); lctx.stroke();
-      }
-
-      if (scenario === "timeout") {
-        lctx.fillStyle = "rgba(239, 68, 68, 0.08)";
-        lctx.fillRect(0.36 * w, 0, 0.64 * w, h);
-      } else if (scenario === "recovery") {
-        lctx.fillStyle = "rgba(239, 68, 68, 0.08)";
-        lctx.fillRect(0.28 * w, 0, 0.30 * w, h);
-        lctx.fillStyle = "rgba(245, 158, 11, 0.07)";
-        lctx.fillRect(0.58 * w, 0, 0.20 * w, h);
-      }
-
-      const steps = 180;
-      const plot = (key, color) => {
-        lctx.beginPath();
-        for (let i = 0; i <= steps; i++) {
-          const u = i / steps;
-          const rpm = evalScenario(u)[key];
-          const x = u * w;
-          const y = h - 22 - (rpm / 220) * (h - 44);
-          if (i === 0) lctx.moveTo(x, y); else lctx.lineTo(x, y);
-        }
-        lctx.strokeStyle = color;
-        lctx.lineWidth = 2.2;
-        lctx.stroke();
-      };
-      plot("m1", "#34d399");
-      plot("m2", "#38bdf8");
-
-      const cx = cursorU * w;
-      lctx.strokeStyle = "rgba(255,255,255,0.45)";
-      lctx.lineWidth = 1;
-      lctx.setLineDash([4, 4]);
-      lctx.beginPath(); lctx.moveTo(cx, 0); lctx.lineTo(cx, h); lctx.stroke();
-      lctx.setLineDash([]);
-
-      const s = evalScenario(cursorU);
-      lctx.fillStyle = "#34d399";
-      lctx.beginPath(); lctx.arc(cx, h - 22 - (s.m1 / 220) * (h - 44), 4.5, 0, Math.PI * 2); lctx.fill();
-      lctx.fillStyle = s.fault ? "#f87171" : "#38bdf8";
-      lctx.beginPath(); lctx.arc(cx, h - 22 - (s.m2 / 220) * (h - 44), 4.5, 0, Math.PI * 2); lctx.fill();
-
-      updateReadout(cursorU);
-    }
-
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        scenario = btn.dataset.scenario;
-        tabBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-selected", String(active));
-        });
-        cursorU = scenario === "timeout" ? 0.62 : scenario === "recovery" ? 0.66 : 0.5;
-        drawLab();
-      });
-    });
-
-    const handleScrub = (clientX) => {
-      const r = labCanvas.getBoundingClientRect();
-      cursorU = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-      drawLab();
-    };
-    labCanvas.addEventListener("mousemove", (e) => handleScrub(e.clientX));
-    labCanvas.addEventListener("touchmove", (e) => {
-      if (e.touches[0]) handleScrub(e.touches[0].clientX);
-    }, { passive: true });
-    labCanvas.addEventListener("click", (e) => handleScrub(e.clientX));
-    drawLab();
-  }
-
-  /* 8. Slide-Over Case Study Drawer (Enriched with Real Drive, GitHub & Local Data) */
+  /* 6. Slide-Over Case Study Drawer (No bottom callouts, iRacing-only) */
   const cases = {
     telemetry: {
       eyebrow: "Flagship Platform · v0.2.0 (Phase 3 Active)",
@@ -1949,7 +2160,7 @@ a:hover { color: #6ee7b7; }
         ["22,325", "Samples (60 Hz)"],
         ["20 / 20", "Pytest passing"]
       ],
-      pipeline: ["IBT Discovery", "parse_ibt() & Units", "telemetry_cleaner.py", "SQL / DuckDB", "Lap Delta & Dynamics", "Dash / Plotly UI"],
+      pipeline: ["IBT Discovery", "parse_ibt() & Units", "telemetry_cleaner.py", "SQL Storage", "Lap Delta & Dynamics", "Dash / Plotly UI"],
       overview: "Phases 1 (v0.1.0) and 2 (v0.2.0) are complete on GitHub (cayden-drost/motorsport-telemetry-platform), validating 290,225 measurements from a Toyota GR86 session at Lime Rock Park GP (2,336 m). Phase 3 cleaning (telemetry_cleaner.py) is actively detecting duplicate/backward timestamps, irregular intervals, and non-finite gaps.",
       tableTitle: "Reference Dataset Audit (Lime Rock Park GP · Toyota GR86)",
       tableCols: ["Metric", "Measured Value", "Notes"],
@@ -1959,7 +2170,9 @@ a:hover { color: #6ee7b7; }
         ["Irregular intervals / gaps", "26 irregular · 16 gaps", "Detected via >10% interval tolerance and 1.5× gap threshold"],
         ["Automated test suite", "20 / 20 passed (1.59s)", "Channel validation, unit conversions, IBT parser, cleaner"]
       ],
-      fullPage: "telemetry-platform.html"
+      viewTarget: "telemetry",
+      tddUrl: "assets/Motorsport_Telemetry_Platform_TDD.pdf",
+      repoUrl: "https://github.com/cayden-drost/motorsport-telemetry-platform"
     },
     fpga: {
       eyebrow: "FPGA / Embedded · Hardware Verified",
@@ -1981,7 +2194,8 @@ a:hover { color: #6ee7b7; }
         ["Bench & Decoder Checks", "5/5 decoder · 11/11 Phase 6", "Integrated dual-motor bench verified Dec 6, 2026"],
         ["Python & GUI Suite", "52 unit + 16 GUI tests", "Framing, XOR validation, ACK/NACK timeout, and CSV logger"]
       ],
-      fullPage: "fpga-motorsport.html"
+      viewTarget: "fpga",
+      repoUrl: "https://github.com/cayden-drost/fpga-motorsport-sensor-bench"
     },
     adaptigate: {
       eyebrow: "Senior Design (ENGR 401 Group 16) · In Progress",
@@ -2002,7 +2216,7 @@ a:hover { color: #6ee7b7; }
         ["DI-01 / DI-02 Auth & Lock", "RPN 288 · <2 s unlock", "Require valid credential permissive before actuation; preserve Wiegand/RS-485 auth"],
         ["DI-04 Manual Egress", "SEV 10 · RPN 270", "Zero exit-release dependency; isolated activation pair on power/comms fault"],
         ["Ramp & Hardware", "≥36\" width · ≤1:12 slope", "6061-T6 deck ($420), supervised 4-wire pressure mat, 2× ESP32-C3 DevKits"]
-      ],
+      ]
     },
     robotics: {
       eyebrow: "Robotics & Controls · Completed",
@@ -2024,6 +2238,7 @@ a:hover { color: #6ee7b7; }
         ["Mechanical CAD", "Fusion 360 (A05–A15 .f3d/.step)", "Custom gripper, wrist, arm links, and base plate geometries"],
         ["Controls & ML", "MATLAB & Python", "PID feedback loops, rigid-body transforms, supervised/unsupervised ML"]
       ],
+      repoUrl: "https://github.com/cayden-drost/robotic-system-ai-control"
     },
     microcontroller: {
       eyebrow: "Embedded Coursework · Completed",
@@ -2044,6 +2259,7 @@ a:hover { color: #6ee7b7; }
         ["FinalProblem.X", "Debounced S1 toggle + interruptible smart_delay() alarm cycles", "Active-low S1, D4–D7 LEDs, Beeper"],
         ["Drost_Lab_3.X / ASM", "Low-level register timing, lookup tables, peripheral I/O", "PIC C & MPASM/XC8 Assembly"]
       ],
+      repoUrl: "https://github.com/cayden-drost/pic-microcontroller-interfacing"
     },
     rf_comms: {
       eyebrow: "Communications Systems (EE 413) · Completed",
@@ -2064,25 +2280,48 @@ a:hover { color: #6ee7b7; }
         ["Spectral Efficiency", "Analog 99% OBW, Binary 99% OBW, Bandwidth Efficiency", "Carson's rule bandwidth tradeoff vs. AM"],
         ["RF Power Envelope", "Normalized Transmit Power, Peak-to-Average Power Ratio (PAPR)", "Constant-envelope FM amplifier efficiency"]
       ],
+      repoUrl: "https://github.com/cayden-drost/ee413-am-fm-modulation-analysis"
     },
-    circuits_ui: {
-      eyebrow: "Directed Study & Embedded UI",
-      title: "Motorsport Oil-Pressure Front-End & Arduino Touchscreen UI",
-      summary: "Two focused hardware/embedded tracks: an approved Spring 2027 ENGR 494 directed study simulating discrete motorsport oil-pressure sensor circuits in LTspice, plus a modular Arduino Nano touchscreen interface.",
+    arduino_tft: {
+      eyebrow: "Embedded UI · In Development",
+      title: "Arduino Touchscreen Interface (ILI9341 + XPT2046)",
+      summary: "Standalone modular touchscreen UI built for Arduino Nano driving an ILI9341 TFT display and XPT2046 resistive touch controller over a shared SPI bus with 7 menu sections and persistent EEPROM state.",
+      metrics: [
+        ["Arduino Nano", "Target MCU"],
+        ["ILI9341", "SPI TFT display"],
+        ["XPT2046", "Touch controller"],
+        ["EEPROM", "PROGMEM + state"]
+      ],
+      pipeline: ["XPT2046 Touch Input", "Navigation State Machine", "PROGMEM Assets", "EEPROM Persistence", "ILI9341 SPI Render"],
+      overview: "Built to deliver reliable menu navigation and persistent configuration state within strict Arduino Nano SRAM/flash constraints using PROGMEM lookup storage and EEPROM writes.",
+      tableTitle: "Embedded Architecture & Status",
+      tableCols: ["Subsystem", "Implementation", "Status"],
+      tableRows: [
+        ["Display & Touch Bus", "ILI9341 TFT + XPT2046 over hardware SPI", "Modular screen & touch routines compiled"],
+        ["Memory & State", "PROGMEM static assets + EEPROM state retention", "Compiled cleanly on Arduino toolchain"],
+        ["Next Verification Step", "Physical display wiring & touch calibration check", "Record measured SRAM/flash footprint"]
+      ]
+    },
+    oil_pressure: {
+      eyebrow: "ENGR 494 Directed Study · Spring 2027",
+      title: "Fundamental Electronic Circuits for Motorsport Oil-Pressure Monitoring",
+      summary: "Faculty-supervised ENGR 494/321 directed study with Dr. Charles C. Nguyen analyzing four discrete semiconductor and op-amp circuits in LTspice for a simulated oil-pressure warning indicator.",
       metrics: [
         ["ENGR 494", "Spring 2027 Study"],
         ["4 Circuits", "Diode/BJT/FET/OpAmp"],
-        ["ILI9341", "Arduino Nano TFT"],
-        ["EEPROM", "PROGMEM + SPI"]
+        ["LTspice", "vs. Hand Calcs"],
+        ["15 Weeks", "ABET Evidence Index"]
       ],
-      pipeline: ["Oil Pressure Voltage", "Diode Clamp / Op-Amp Gain", "BJT & MOSFET Drivers", "LTspice vs Hand Calc", "Arduino ILI9341 + XPT2046"],
-      overview: "Directed study supervised by Dr. Charles C. Nguyen (CUA) applies ENGR 321 device physics to a simulated motorsport oil-pressure warning indicator across four circuits. Separately, the Arduino touchscreen build pairs an Arduino Nano with an ILI9341 display and XPT2046 touch controller over SPI using PROGMEM and EEPROM persistence.",
-      tableTitle: "Sub-Project Breakdown",
-      tableCols: ["Track", "Scope", "Current Status"],
+      pipeline: ["Simulated Pressure V_in", "Diode Limiter", "Non-Inverting Op-Amp", "BJT / MOSFET Switch", "Dashboard Warning LED"],
+      overview: "Applies core ENGR 321 device physics — PN junctions, BJT DC biasing, MOSFET switching, and ideal op-amp gain — to a motorsport oil-pressure monitoring indicator, comparing hand analysis directly with LTspice simulations.",
+      tableTitle: "Four Proposed Circuits & Deliverables",
+      tableCols: ["Circuit", "ENGR 321 Principle", "Motorsport Application"],
       tableRows: [
-        ["ENGR 494 Directed Study", "Diode limiter, BJT warning LED, MOSFET load switch, non-inverting op-amp", "Approved for Spring 2027; LTspice & hand calcs next"],
-        ["Arduino Touchscreen UI", "Modular menu navigation on ILI9341 + XPT2046 touch with EEPROM/PROGMEM", "Compiled cleanly; physical touch calibration pending"]
-      ],
+        ["Diode Limiter", "Forward/reverse bias & clamping", "Input protection on simulated sensor line"],
+        ["BJT Switch", "DC biasing & saturation/cutoff", "Driving low-oil-pressure LED warning indicator"],
+        ["N-MOSFET Switch", "FET operating regions & RDS(on)", "Switching a resistive / dashboard indicator load"],
+        ["Non-Inverting Op-Amp", "Ideal op-amp negative feedback", "Amplifying low-voltage sensor signal before thresholding"]
+      ]
     }
   };
 
@@ -2099,15 +2338,24 @@ a:hover { color: #6ee7b7; }
     lastTrigger = triggerEl || document.activeElement;
     drawerEyebrow.textContent = c.eyebrow;
 
-    const fullBtn = c.fullPage
-      ? `<a class="btn btn-primary btn-sm" href="${c.fullPage}" style="width:fit-content;">Open full standalone page &rarr;</a>`
+    const fullBtn = c.viewTarget
+      ? `<button class="btn btn-primary btn-sm" type="button" data-drawer-view="${c.viewTarget}" style="width:fit-content;">Open full project view &rarr;</button>`
+      : "";
+    const tddBtn = c.tddUrl
+      ? `<a class="btn btn-glass btn-sm" href="${c.tddUrl}" target="_blank" rel="noopener" style="width:fit-content;">Technical Design Doc (TDD) &nearr;</a>`
+      : "";
+    const repoBtn = c.repoUrl
+      ? `<a class="btn btn-glass btn-sm" href="${c.repoUrl}" target="_blank" rel="noopener" style="width:fit-content;">GitHub Repo &nearr;</a>`
+      : "";
+    const actionRow = (fullBtn || tddBtn || repoBtn)
+      ? `<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">${fullBtn}${repoBtn}${tddBtn}</div>`
       : "";
 
     drawerBody.innerHTML = `
       <div>
         <h2 id="drawer-title" style="font-size:26px;">${c.title}</h2>
         <p style="margin-top:10px; color:var(--ink-2);">${c.summary}</p>
-        ${fullBtn ? `<div style="margin-top:16px;">${fullBtn}</div>` : ""}
+        ${actionRow}
       </div>
       <div class="drawer-metrics">
         ${c.metrics.map(([v, k]) => `<div class="drawer-metric"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("")}
@@ -2129,6 +2377,15 @@ a:hover { color: #6ee7b7; }
         </div>
       </div>
     `;
+
+    const jumpBtn = drawerBody.querySelector("[data-drawer-view]");
+    if (jumpBtn) {
+      jumpBtn.addEventListener("click", () => {
+        const view = jumpBtn.dataset.drawerView;
+        closeCase();
+        switchView(view);
+      });
+    }
 
     drawer.classList.add("is-open");
     backdrop.classList.add("is-open");
@@ -2155,7 +2412,7 @@ a:hover { color: #6ee7b7; }
     if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) closeCase();
   });
 
-  /* 9. Copy Email & Contact Form */
+  /* 7. Copy Email & Contact Form */
   document.querySelectorAll("[data-copy-email]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const email = btn.dataset.copyEmail;
@@ -2190,60 +2447,27 @@ a:hover { color: #6ee7b7; }
     });
   }
 
-  /* 10. Interactive Telemetry Trace Canvas (telemetry-platform.html) */
-  const telCanvas = document.getElementById("telemetry-canvas");
-  if (telCanvas) {
-    const tctx = telCanvas.getContext("2d");
-    const w = telCanvas.width;
-    const h = telCanvas.height;
-    tctx.fillStyle = "#06090e";
-    tctx.fillRect(0, 0, w, h);
-
-    tctx.strokeStyle = "rgba(255,255,255,0.04)";
-    for (let i = 1; i < 12; i++) {
-      const x = (i / 12) * w;
-      tctx.beginPath(); tctx.moveTo(x, 0); tctx.lineTo(x, h); tctx.stroke();
-    }
-
-    const drawTrace = (fn, color) => {
-      tctx.beginPath();
-      for (let i = 0; i <= 260; i++) {
-        const u = i / 260;
-        const val = fn(u);
-        const x = 14 + u * (w - 28);
-        const y = h - 22 - val * (h - 44);
-        if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
+  /* 8. URL Hash Deep-Linking on Load (e.g. #fpga, #telemetry, #telemetry/phase-3) */
+  function applyHashRoute() {
+    const h = (window.location.hash || "").toLowerCase();
+    if (!h || h === "#top" || h === "#home") return;
+    if (views.length) {
+      if (h === "#fpga") {
+        switchView("fpga");
+      } else if (h === "#telemetry") {
+        switchView("telemetry", null, "overview");
+      } else if (h.startsWith("#telemetry/phase-")) {
+        const n = parseInt(h.replace("#telemetry/phase-", ""), 10);
+        if (n >= 1 && n <= phases.length) switchView("telemetry", null, n);
       }
-      tctx.strokeStyle = color;
-      tctx.lineWidth = 2;
-      tctx.stroke();
-    };
-    // Representative Lime Rock Park GR86 speed, throttle, brake profile
-    drawTrace((u) => 0.35 + 0.55 * Math.abs(Math.sin(u * Math.PI * 3.2)) * (1 - 0.18 * Math.sin(u * 19)), "#38bdf8");
-    drawTrace((u) => (Math.sin(u * Math.PI * 6.4) > -0.25 ? 0.88 : 0.08), "#34d399");
-    drawTrace((u) => (Math.sin(u * Math.PI * 6.4) < -0.45 ? 0.72 : 0.0), "#f87171");
+    } else if (h.startsWith("#phase-")) {
+      const n = parseInt(h.replace("#phase-", ""), 10);
+      if (n >= 1 && n <= phases.length) openTelemetryPhase(n);
+    }
   }
-
-  /* 11. Sticky TOC Scrollspy */
-  const tocLinks = Array.from(document.querySelectorAll(".toc a[href^='#']"));
-  if (tocLinks.length && "IntersectionObserver" in window) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            tocLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${e.target.id}`));
-          }
-        });
-      },
-      { rootMargin: "-25% 0px -65% 0px" }
-    );
-    tocLinks.forEach((a) => {
-      const el = document.querySelector(a.getAttribute("href"));
-      if (el) obs.observe(el);
-    });
-  }
+  applyHashRoute();
+  window.addEventListener("hashchange", applyHashRoute);
 })();
-
 </script>
 </body>
 </html>
