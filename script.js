@@ -130,18 +130,18 @@
     {
       n: 1,
       title: "Environment & Telemetry Acquisition",
-      shortDesc: "COMPLETE (v0.1.0, commit 8551dfc) — Auto iRacing IBT discovery, 13-channel extraction across 22,325 samples (290,225 measurements), and CSV round-trip integrity.",
+      shortDesc: "Complete — automatic iRacing IBT discovery, 13-channel extraction across 22,325 samples, and verified CSV round-trip integrity.",
       statusLabel: "Complete · v0.1.0",
       state: "done",
-      summary: "Established the reproducible Python project structure, iRacing binary discovery via PyIRSDK, required-channel validation, sample alignment, and verified CSV export using a real 60 Hz Toyota GR86 recording at Lime Rock Park Grand Prix (2,336 m).",
-      metrics: [["287", "IBT channels discovered"], ["22,325", "Samples captured (60 Hz)"], ["290,225", "Measurements preserved"]],
+      summary: "Established the reproducible Python project structure, iRacing binary discovery via PyIRSDK, required-channel validation, sample alignment, and verified CSV export using a real 60 Hz Toyota GR86 recording at Lime Rock Park Grand Prix.",
+      metrics: [["287", "IBT channels discovered"], ["22,325", "Samples captured"], ["290,225", "Measurements preserved"]],
       items: [
         "Automatic iRacing .ibt discovery inside data/raw/ while preserving originals unchanged",
-        "Explicit validation of 13 required channels before extraction (reporting all missing names together)",
+        "Explicit validation of 13 required channels before extraction",
         "Sample-count alignment check against SessionTime reference length",
         "Pandas DataFrame construction and exact CSV round-trip integrity verification",
         "Initial timestamp interval statistics, missing/non-finite checks, and quality report",
-        "Baseline version tagged v0.1.0 (commit 8551dfc)"
+        "Baseline version tagged v0.1.0"
       ],
       specs: [
         ["Primary Module", "src/acquisition/ibt_reader.py", "IBT binary reader & integrity checks"],
@@ -152,18 +152,18 @@
     {
       n: 2,
       title: "iRacing Telemetry File Parser",
-      shortDesc: "COMPLETE (v0.2.0, commit 65f3ba0) — Standardized channel naming, SI unit conversions, track/car metadata extraction, and reusable parse_ibt() interface.",
+      shortDesc: "Complete — standardized channel naming, SI unit conversions, track/car metadata extraction, and a reusable parser interface.",
       statusLabel: "Complete · v0.2.0",
       state: "done",
       summary: "Refactored acquisition logic into a clean, reusable parse_ibt() API returning a structured TelemetryRecording container with standardized snake_case channel names, normalized SI engineering units, and full iRacing session metadata.",
       metrics: [["parse_ibt()", "Reusable parser API"], ["SI Units", "m/s · rad · rpm · m"], ["15 / 15", "Phase 2 pytest baseline"]],
       items: [
         "Mapped native iRacing headers via IRACING_CHANNEL_MAP to standardized names",
-        "Implemented unit normalization factors (km/h & mph → m/s, deg → rad, rad/s → rpm, % → fraction)",
+        "Implemented unit normalization factors",
         "Extracted track, player vehicle, and session metadata from iRacing headers",
-        "Created structured TelemetryRecording data container (telemetry_df, metadata, channel_units, quality_report)",
+        "Created structured TelemetryRecording data container",
         "Added dynamic required and optional channel schema validation",
-        "Finalized Phase 2 docs and tagged v0.2.0 (commit 65f3ba0)"
+        "Finalized Phase 2 docs and tagged v0.2.0"
       ],
       specs: [
         ["Primary Modules", "ibt_reader.py · telemetry_recording.py", "Reusable parser & recording container"],
@@ -174,11 +174,11 @@
     {
       n: 3,
       title: "Data Cleaning, Validation & SQL Storage",
-      shortDesc: "IN PROGRESS (commit 8c55bfa) — Implemented telemetry_cleaner.py for redundant samples, timestamp discontinuities, and non-finite checks; 20/20 pytest tests passing.",
+      shortDesc: "In progress — implemented data cleaning for redundant samples, timestamp discontinuities, and non-finite checks; 20/20 pytest tests passing.",
       statusLabel: "In Progress · Phase 3",
       state: "active",
       summary: "Builds non-destructive iRacing data cleaning and discontinuity segmentation in src/processing/telemetry_cleaner.py before introducing SQL storage for processed sessions and downstream lap queries.",
-      metrics: [["5 Functions", "telemetry_cleaner.py"], ["20 / 20", "Pytest passing (1.59s)"], ["1.5× Gap", "Discontinuity threshold"]],
+      metrics: [["5 Functions", "telemetry_cleaner.py"], ["20 / 20", "Pytest passing"], ["1.5× Gap", "Discontinuity threshold"]],
       items: [
         "prepare_cleaning_data() deep-copies telemetry and preserves original source_sample indices",
         "analyze_timestamp_quality() flags invalid, duplicate, backward, irregular (>10%), and redundant samples",
@@ -260,7 +260,7 @@
       shortDesc: "Planned: distance-aligned cumulative Delta-T calculation comparing any iRacing lap against a reference lap.",
       statusLabel: "Planned",
       state: "planned",
-      summary: "Computes cumulative and instantaneous time gain/loss between a target lap and a reference lap (such as session best or theoretical best) along the entire iRacing circuit.",
+      summary: "Computes cumulative and instantaneous time gain/loss between a target lap and a reference lap along the entire iRacing circuit.",
       metrics: [["Δt(s)", "Cumulative delta"], ["dΔt/ds", "Time-loss slope"], ["SQL", "Lap retrieval"]],
       items: [
         "Integrate inverse speed (ds / v) along aligned distance grids to compute cumulative Delta-T",
@@ -290,7 +290,7 @@
       ],
       specs: [
         ["Target Module", "src/analysis/track_mapping.py", "Planned Phase 8"],
-        ["First Circuit", "Lime Rock Park GP (2,336 m)", "Expandable to other iRacing tracks"],
+        ["First Circuit", "Lime Rock Park GP", "Expandable to other iRacing tracks"],
         ["Outputs", "Corner boundary definitions & track plots", "Inputs for corner metrics"]
       ]
     },
@@ -634,7 +634,7 @@
     });
   });
 
-  /* 6. Slide-Over Case Study Drawer (No bottom callouts, iRacing-only) */
+  /* 6. Slide-Over Case Study Drawer */
   const cases = {
     telemetry: {
       eyebrow: "Flagship Platform · v0.2.0 (Phase 3 Active)",
@@ -643,18 +643,18 @@
       metrics: [
         ["287", "IBT channels"],
         ["13", "Extracted"],
-        ["22,325", "Samples (60 Hz)"],
+        ["22,325", "Samples"],
         ["20 / 20", "Pytest passing"]
       ],
       pipeline: ["IBT Discovery", "parse_ibt() & Units", "telemetry_cleaner.py", "SQL Storage", "Lap Delta & Dynamics", "Dash / Plotly UI"],
-      overview: "Phases 1 (v0.1.0) and 2 (v0.2.0) are complete on GitHub (cayden-drost/motorsport-telemetry-platform), validating 290,225 measurements from a Toyota GR86 session at Lime Rock Park GP (2,336 m). Phase 3 cleaning (telemetry_cleaner.py) is actively detecting duplicate/backward timestamps, irregular intervals, and non-finite gaps.",
-      tableTitle: "Reference Dataset Audit (Lime Rock Park GP · Toyota GR86)",
+      overview: "Phases 1 and 2 are complete on GitHub, validating 290,225 measurements from a Toyota GR86 session at Lime Rock Park GP. Phase 3 cleaning is actively detecting duplicate/backward timestamps, irregular intervals, and non-finite gaps.",
+      tableTitle: "Reference Dataset Audit — Lime Rock Park GP · Toyota GR86",
       tableCols: ["Metric", "Measured Value", "Notes"],
       tableRows: [
         ["Total measurements preserved", "290,225", "13 standardized channels × 22,325 samples at 60 Hz"],
         ["Duplicate / backward timestamps", "9 dupes · 1 backward", "Flagged automatically by analyze_timestamp_quality()"],
         ["Irregular intervals / gaps", "26 irregular · 16 gaps", "Detected via >10% interval tolerance and 1.5× gap threshold"],
-        ["Automated test suite", "20 / 20 passed (1.59s)", "Channel validation, unit conversions, IBT parser, cleaner"]
+        ["Automated test suite", "20 / 20 passed", "Channel validation, unit conversions, IBT parser, cleaner"]
       ],
       viewTarget: "telemetry",
       tddUrl: "assets/Motorsport_Telemetry_Platform_TDD.pdf",
@@ -666,16 +666,16 @@
       summary: "Dual-motor VHDL sensor bench on a Terasic DE2-115 (Cyclone IV E EP4CE115F29C7) featuring 2-stage metastability synchronizers, 1,120 edges/rev RPM math, nine-LED diagnostics, and a custom 115,200-baud UART + Python GUI.",
       metrics: [
         ["16", "VHDL RTL files"],
-        ["3,867", "LEs (3% used)"],
+        ["3,867", "LEs"],
         ["+6.680 ns", "Setup slack"],
         ["52 + 16", "Python & GUI tests"]
       ],
-      pipeline: ["Dual Encoders (GPIO 0/2)", "2-FF Sync & Edge", "Period Counter (250ms TO)", "RPM ALU (1120 PPR)", "9-LED + 8×7-Seg", "UART 0xA55A + Python"],
-      overview: "Built around motorsport_top.vhd on a 50 MHz clock (pin Y2). Implements a little-endian binary protocol (sync 0xA5 0x5A, 8 commands 0x10–0x17, XOR checksum) plus ASCII debug mode, driving a Tkinter + Matplotlib live dashboard with CSV recording.",
+      pipeline: ["Dual Encoders", "2-FF Sync & Edge", "Period Counter", "RPM ALU", "9-LED + 8×7-Seg", "UART 0xA55A + Python"],
+      overview: "Built around motorsport_top.vhd on a 50 MHz clock. Implements a little-endian binary protocol with XOR checksums and 8 control commands plus ASCII debug mode, driving a Tkinter + Matplotlib live dashboard with CSV recording.",
       tableTitle: "Verified Hardware, Timing & Software Results",
       tableCols: ["Artifact", "Result", "Details"],
       tableRows: [
-        ["Quartus Prime 18.1 Fitter", "3,867 LEs (3%) · 1,646 regs", "73 / 529 pins used on EP4CE115F29C7; 0 memory/PLL needed"],
+        ["Quartus Prime 18.1 Fitter", "3,867 LEs · 1,646 regs", "73 / 529 pins used on EP4CE115F29C7; 0 memory/PLL needed"],
         ["TimeQuest Timing", "+6.680 ns setup slack", "Clean closure at 50 MHz across dual encoder clock domain"],
         ["Bench & Decoder Checks", "5/5 decoder · 11/11 Phase 6", "Integrated dual-motor bench verified Dec 6, 2026"],
         ["Python & GUI Suite", "52 unit + 16 GUI tests", "Framing, XOR validation, ACK/NACK timeout, and CSV logger"]
@@ -684,51 +684,51 @@
       repoUrl: "https://github.com/cayden-drost/fpga-motorsport-sensor-bench"
     },
     adaptigate: {
-      eyebrow: "Senior Design (ENGR 401 Group 16) · In Progress",
+      eyebrow: "Senior Design · In Progress",
       title: "AdaptiGate Wireless Accessibility System",
       summary: "Semi-permanent relocatable entrance platform with pressure-mat presence detection, an adjustable card reader mast, and encrypted ESP-NOW wireless door activation preserving CUA access control.",
       metrics: [
         ["ESP32-C3", "Dual MCU link"],
-        ["ESP-NOW", "2.4 GHz (50% sec.)"],
+        ["ESP-NOW", "2.4 GHz"],
         ["CX-33PS", "Logic relay"],
         ["$2,350.77", "Est. prototype BOM"]
       ],
-      pipeline: ["36\" ADA Ramp + Mat", "Adjustable Reader", "ESP32-C3 TX (ESP-NOW)", "ESP32-C3 RX", "Camden CX-33PS", "Existing Door Operator"],
-      overview: "Cayden owns the wireless communication subsystem (ESP-NOW on dual ESP32-C3 boards) and door-side electrical integration via the Camden CX-33PS relay ($370). Authored formal Door Integration FMEA covering 8 failure modes (top RPN 320 for doorway occupation safety) and independent manual egress.",
+      pipeline: ["36\" ADA Ramp + Mat", "Adjustable Reader", "ESP32-C3 TX", "ESP32-C3 RX", "Camden CX-33PS", "Existing Door Operator"],
+      overview: "Cayden owns the wireless communication subsystem and door-side electrical integration via the Camden CX-33PS relay. Authored formal Door Integration FMEA covering 8 failure modes, top RPN 320 and independent manual egress.",
       tableTitle: "FMEA Priority Risks & Target Acceptance Criteria",
       tableCols: ["ID / Target", "Score / Spec", "Engineering Mitigation"],
       tableRows: [
         ["DI-03 Doorway safety", "SEV 10 · RPN 320", "Keep operator safety independent of CX-33 pulse; >10 s hold, <0.5 s stop/reverse"],
         ["DI-01 / DI-02 Auth & Lock", "RPN 288 · <2 s unlock", "Require valid credential permissive before actuation; preserve Wiegand/RS-485 auth"],
         ["DI-04 Manual Egress", "SEV 10 · RPN 270", "Zero exit-release dependency; isolated activation pair on power/comms fault"],
-        ["Ramp & Hardware", "≥36\" width · ≤1:12 slope", "6061-T6 deck ($420), supervised 4-wire pressure mat, 2× ESP32-C3 DevKits"]
+        ["Ramp & Hardware", "≥36\" width · ≤1:12 slope", "6061-T6 deck, supervised 4-wire pressure mat, 2× ESP32-C3 DevKits"]
       ]
     },
     robotics: {
       eyebrow: "Robotics & Controls · Completed",
       title: "Mecanum Mobile Robot & 5-DOF Manipulator with AI Control",
-      summary: "Mecanum-wheel mobile robot and 5-DOF articulated arm featuring Fusion 360 custom linkages (A05–A15), Wi-Fi TCP socket control via ESP8266, STM32/Arduino C firmware, PID control, and ML path modeling.",
+      summary: "Mecanum-wheel mobile robot and 5-DOF articulated arm featuring Fusion 360 custom linkages, Wi-Fi TCP socket control via ESP8266, STM32/Arduino C firmware, PID control, and ML path modeling.",
       metrics: [
         ["5-DOF", "Articulated arm"],
         ["ESP8266", "Wi-Fi AP 8080"],
         ["115,200", "UART baud / 10 Hz"],
-        ["Fusion 360", "CAD (.f3d/.step)"]
+        ["Fusion 360", "CAD"]
       ],
-      pipeline: ["Python TCP Client", "ESP8266 AP (192.168.4.1)", "Harvest-Link (A,j1,j2,j3)", "STM32 / Arduino C", "PID + Servos", "10 Hz Telemetry (S,V,I,Err)"],
-      overview: "arm_control.py connects over TCP to the 'Mecanum_Robot' ESP8266 AP (192.168.4.1:8080) using the Harvest-Link protocol. STM_BOARD_CODE.ino parses non-blocking serial commands with overflow guarding, clamps joint angles (0–180°), drives servos, and streams 10 Hz battery/current/error telemetry while MATLAB/Python handle rigid-body kinematics and ML trajectory tuning.",
+      pipeline: ["Python TCP Client", "ESP8266 AP", "Harvest-Link", "STM32 / Arduino C", "PID + Servos", "10 Hz Telemetry"],
+      overview: "arm_control.py connects over TCP to the 'Mecanum_Robot' ESP8266 AP using the Harvest-Link protocol. STM_BOARD_CODE.ino parses non-blocking serial commands with overflow guarding, clamps joint angles, drives servos, and streams 10 Hz battery/current/error telemetry while MATLAB/Python handle rigid-body kinematics and ML trajectory tuning.",
       tableTitle: "Hardware, Firmware & Modeling Stack",
       tableCols: ["Layer", "Implementation", "Capabilities"],
       tableRows: [
         ["Host & Wireless", "arm_control.py · ESP8266 TCP", "Non-blocking socket telemetry + Harvest-Link command framing"],
-        ["Embedded Firmware", "STM_BOARD_CODE.ino (115.2k)", "Overflow-safe line parser, clampAngle(), 100 ms catch-up telemetry loop"],
-        ["Mechanical CAD", "Fusion 360 (A05–A15 .f3d/.step)", "Custom gripper, wrist, arm links, and base plate geometries"],
+        ["Embedded Firmware", "STM_BOARD_CODE.ino", "Overflow-safe line parser, clampAngle(), 100 ms catch-up telemetry loop"],
+        ["Mechanical CAD", "Fusion 360", "Custom gripper, wrist, arm links, and base plate geometries"],
         ["Controls & ML", "MATLAB & Python", "PID feedback loops, rigid-body transforms, supervised/unsupervised ML"]
       ],
       repoUrl: "https://github.com/cayden-drost/robotic-system-ai-control"
     },
     microcontroller: {
       eyebrow: "Embedded Coursework · Completed",
-      title: "PIC Microcontroller Interfacing (MPLAB X & Curiosity Board)",
+      title: "PIC Microcontroller Interfacing",
       summary: "Register-level embedded C and Assembly labs on Microchip PIC microcontrollers covering dual-channel ADC capture, HD44780 LCD drivers, active-low debounced state toggles, and threshold alerts.",
       metrics: [
         ["PIC MCU", "Curiosity Board"],
@@ -737,7 +737,7 @@
         ["Jan–Apr", "2026"]
       ],
       pipeline: ["POT & LDR Sensors", "MCC ADC_ChannelSelect", "C / ASM Logic", "4-Bit LEDs & LCD", "RA2 Beeper Alert"],
-      overview: "Across Drost_Lab_3.X, Drost_Lab_4_Real.X, and FinalProblem.X, implemented alternating ADC conversion for potentiometer and photoresistor (LDR) inputs, custom LCD initialization/addressing, hysteresis-based dark transitions (ldrSample < 500 triggering 3×100 ms beeps), and responsive smart_delay() polling.",
+      overview: "Across Drost_Lab_3.X, Drost_Lab_4_Real.X, and FinalProblem.X, implemented alternating ADC conversion for potentiometer and photoresistor inputs, custom LCD initialization/addressing, hysteresis-based dark transitions, and responsive smart_delay() polling.",
       tableTitle: "Verified Lab Implementations",
       tableCols: ["Project", "Key Features", "Peripherals Used"],
       tableRows: [
@@ -748,9 +748,9 @@
       repoUrl: "https://github.com/cayden-drost/pic-microcontroller-interfacing"
     },
     rf_comms: {
-      eyebrow: "Communications Systems (EE 413) · Completed",
-      title: "AM vs. FM Modulation Performance Analysis (MATLAB / Simulink)",
-      summary: "End-to-end MATLAB/Simulink R2025b simulation benchmarking Amplitude Modulation (AM) and Frequency Modulation (FM) across 10 quantitative RF/noise metrics and 30 dB SNR waveforms.",
+      eyebrow: "Communications Systems · Completed",
+      title: "AM vs. FM Modulation Performance Analysis",
+      summary: "End-to-end MATLAB/Simulink R2025b simulation benchmarking Amplitude Modulation and Frequency Modulation across 10 quantitative RF/noise metrics and 30 dB SNR waveforms.",
       metrics: [
         ["R2025b", "MATLAB / Simulink"],
         ["10", "Metrics plotted"],
@@ -758,19 +758,19 @@
         ["30 dB", "Waveform / FFT"]
       ],
       pipeline: ["Baseband & Binary Msg", "AM / FM Simulink Models", "AWGN Channel Sweep", "CSV Metric Tables", "plot_comparison_metrics.m", "10 High-Res Figures"],
-      overview: "Evaluated BER (with 95% binomial confidence intervals and upper bounds), bit-error counts, output SNDR, message MSE, 99% occupied bandwidth (OBW) for both analog and binary messages, bandwidth efficiency, normalized transmit-envelope power, and PAPR.",
+      overview: "Evaluated BER, bit-error counts, output SNDR, message MSE, 99% occupied bandwidth for both analog and binary messages, bandwidth efficiency, normalized transmit-envelope power, and PAPR.",
       tableTitle: "Simulated Comparison Metrics",
       tableCols: ["Category", "Measured Metrics", "Engineering Focus"],
       tableRows: [
-        ["Error & Noise Fidelity", "BER (2,000 bits/SNR), Output SNDR, Output Noise SNR, MSE", "Noise immunity vs. SNR threshold behavior"],
+        ["Error & Noise Fidelity", "BER, Output SNDR, Output Noise SNR, MSE", "Noise immunity vs. SNR threshold behavior"],
         ["Spectral Efficiency", "Analog 99% OBW, Binary 99% OBW, Bandwidth Efficiency", "Carson's rule bandwidth tradeoff vs. AM"],
-        ["RF Power Envelope", "Normalized Transmit Power, Peak-to-Average Power Ratio (PAPR)", "Constant-envelope FM amplifier efficiency"]
+        ["RF Power Envelope", "Normalized Transmit Power, Peak-to-Average Power Ratio", "Constant-envelope FM amplifier efficiency"]
       ],
       repoUrl: "https://github.com/cayden-drost/ee413-am-fm-modulation-analysis"
     },
     arduino_tft: {
       eyebrow: "Embedded UI · In Development",
-      title: "Arduino Touchscreen Interface (ILI9341 + XPT2046)",
+      title: "Arduino Touchscreen Interface",
       summary: "Standalone modular touchscreen UI built for Arduino Nano driving an ILI9341 TFT display and XPT2046 resistive touch controller over a shared SPI bus with 7 menu sections and persistent EEPROM state.",
       metrics: [
         ["Arduino Nano", "Target MCU"],
@@ -933,7 +933,7 @@
     });
   }
 
-  /* 8. URL Hash Deep-Linking on Load (e.g. #fpga, #telemetry, #telemetry/phase-3) */
+  /* 8. URL Hash Deep-Linking on Load */
   function applyHashRoute() {
     const h = (window.location.hash || "").toLowerCase();
     if (!h || h === "#top" || h === "#home") return;
