@@ -12,9 +12,9 @@
 
   --ink: #f8fafc;
   --ink-2: #cbd5e1;
-  --muted: #8492a6;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.18);
+  --muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-hover: rgba(255, 255, 255, 0.2);
 
   --emerald: #10b981;
   --emerald-bright: #34d399;
@@ -987,10 +987,17 @@ a:hover { color: #6ee7b7; }
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
   transform: translateX(calc(100% + 24px));
-  transition: transform 0.32s var(--ease);
+  transition: transform 0.32s var(--ease), visibility 0s linear 0.32s;
 }
-.drawer.is-open { transform: translateX(0); }
+.drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.32s var(--ease), visibility 0s linear 0s;
+}
 
 .drawer-header {
   display: flex;
@@ -1375,6 +1382,56 @@ a:hover { color: #6ee7b7; }
   .phase-list { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Career Interests, Evidence Tags & Honest Contact Notice */
+.interests-wrap {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+}
+.interests-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--emerald-bright);
+  margin-bottom: 6px;
+}
+.interests-label.is-secondary { color: var(--muted); }
+.tags.is-primary span {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(52, 211, 153, 0.22);
+  color: #a7f3d0;
+}
+.evidence-chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.mailto-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+}
+.load-error {
+  padding: 20px 24px;
+  border-radius: var(--r-md);
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 14px;
+}
+.bento-card { will-change: transform; }
+.evidence-frame picture { display: block; }
+.evidence-frame img { display: block; min-width: 960px; width: 100%; height: auto; aspect-ratio: 1544 / 264; }
+.hero-sub { text-wrap: balance; }
+.table-scroll { -webkit-overflow-scrolling: touch; }
 .toast {
   position: fixed;
   bottom: 24px;
@@ -1415,6 +1472,20 @@ a:hover { color: #6ee7b7; }
   .checklist,
   .form-row { grid-template-columns: minmax(0, 1fr); }
   .drawer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .site-header { padding-inline: 10px 8px; gap: 8px; }
+  .brand { font-size: 14px; gap: 8px; }
+  .header-actions .btn-sm { min-height: 32px; padding: 0 12px; font-size: 12px; }
+  .hero h1 { font-size: clamp(36px, 11vw, 44px); }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hero-stats .stat-tile:last-child { grid-column: 1 / -1; }
+  .stat-tile { padding: 12px 14px; }
+  .stat-tile .v { font-size: 20px; }
+  .snapshot-card { padding: 18px; }
+  .case-card { padding: 20px; }
+  .phase-detail-card { padding: 20px; }
 }
 
 #tel-phase-pane { max-width: var(--max-w); margin-inline: auto; padding-inline: var(--px); padding-bottom: 84px; }

@@ -1,8 +1,71 @@
 /* ==========================================================================
-   Cayden Drost — Portfolio Interactivity (iRacing-Only + 15 Phase Pages)
+   Cayden Drost — Portfolio Application (Single Source of Truth: data/portfolio.json)
+   Lightweight, dependency-free, GitHub Pages friendly.
    ========================================================================== */
 (function () {
   "use strict";
+
+  const PAGE_MODE = document.body.dataset.page || "home";
+  const BASE_TITLE = document.title;
+
+  /* ------------------------------------------------------------------------
+     Minimal inline SVG preview artwork (matches existing card design)
+     ------------------------------------------------------------------------ */
+  const PREVIEW_SVGS = {
+    fpga: `<svg viewBox="0 0 280 54" fill="none" aria-hidden="true">
+      <path d="M4 34 H36 V12 H68 V34 H100 V12 H132 V34 H164 V12 H196 V34 H276" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+      <path d="M4 46 H48 V24 H80 V46 H112 V24 H144 V46 H176 V24 H208 V46 H276" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+    </svg>`,
+    adaptigate: `<svg viewBox="0 0 280 54" fill="none" aria-hidden="true">
+      <rect x="6" y="11" width="76" height="32" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)"/>
+      <text x="44" y="31" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="9">READER TX</text>
+      <path d="M104 18 Q116 27 104 36" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+      <path d="M118 12 Q134 27 118 42" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <rect x="156" y="11" width="114" height="32" rx="6" fill="rgba(16,185,129,0.12)" stroke="#34d399"/>
+      <text x="213" y="31" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono, monospace" font-size="9">CX-33PS RELAY</text>
+    </svg>`,
+    robotics: `<svg viewBox="0 0 280 54" fill="none" aria-hidden="true">
+      <line x1="50" y1="44" x2="128" y2="14" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
+      <line x1="128" y1="14" x2="210" y2="32" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="50" cy="44" r="5" fill="#080b10" stroke="#34d399" stroke-width="2"/>
+      <circle cx="128" cy="14" r="5" fill="#080b10" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="210" cy="32" r="7" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"/>
+    </svg>`,
+    pic: `<svg viewBox="0 0 280 54" fill="none" aria-hidden="true">
+      <rect x="92" y="10" width="96" height="34" rx="7" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)"/>
+      <text x="140" y="31" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="10">PIC MCU</text>
+      <line x1="48" y1="20" x2="92" y2="20" stroke="#34d399" stroke-width="2"/>
+      <line x1="48" y1="34" x2="92" y2="34" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="188" y1="20" x2="232" y2="20" stroke="#34d399" stroke-width="2"/>
+      <line x1="188" y1="34" x2="232" y2="34" stroke="#38bdf8" stroke-width="2"/>
+    </svg>`,
+    rf: `<svg viewBox="0 0 280 54" fill="none" aria-hidden="true">
+      <path d="M6 27 Q32 4 58 27 T110 27 T162 27 T214 27 T266 27" stroke="#38bdf8" stroke-width="1.8" fill="none" opacity="0.5"/>
+      <path d="M6 27 C18 8, 22 46, 34 27 C42 15, 44 39, 52 27 C66 4, 72 50, 86 27 C94 14, 96 40, 104 27 C124 6, 134 48, 152 27 C160 14, 162 40, 172 27 C194 4, 204 50, 222 27 C236 10, 248 44, 270 27" stroke="#34d399" stroke-width="2" fill="none"/>
+    </svg>`,
+    tft: `<svg viewBox="0 0 280 54" fill="none" aria-hidden="true">
+      <rect x="16" y="7" width="124" height="40" rx="5" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.5"/>
+      <rect x="26" y="15" width="44" height="10" rx="2" fill="rgba(52,211,153,0.28)"/>
+      <rect x="76" y="15" width="54" height="10" rx="2" fill="rgba(255,255,255,0.08)"/>
+      <rect x="26" y="30" width="104" height="9" rx="2" fill="rgba(255,255,255,0.06)"/>
+      <path d="M140 27 H178" stroke="#34d399" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <rect x="178" y="12" width="84" height="30" rx="5" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)"/>
+      <text x="220" y="30" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="9">NANO SPI</text>
+    </svg>`,
+    analog: `<svg viewBox="0 0 280 54" fill="none" aria-hidden="true">
+      <path d="M12 36 H56 L72 16 L88 36 H134" stroke="#f87171" stroke-width="1.8" fill="none"/>
+      <polygon points="154,14 154,40 186,27" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="1.8"/>
+      <line x1="134" y1="27" x2="154" y2="27" stroke="#34d399" stroke-width="1.8"/>
+      <line x1="186" y1="27" x2="216" y2="27" stroke="#38bdf8" stroke-width="1.8"/>
+      <circle cx="232" cy="27" r="9" fill="rgba(248,113,113,0.22)" stroke="#f87171" stroke-width="1.6"/>
+      <text x="232" y="30" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="7.5">LED</text>
+    </svg>`
+  };
+
+  /* Helpers */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pad = (n) => String(n).padStart(2, "0");
+  const ARROW_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
 
   const toastEl = document.getElementById("toast");
   let toastTimer = null;
@@ -14,104 +77,52 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2400);
   }
 
-  /* 1. Multi-View Router (Works inside single-file previews AND normal browsers) */
-  const views = Array.from(document.querySelectorAll(".view-pane"));
-  const navViewBtns = Array.from(document.querySelectorAll("[data-switch-view]"));
-
-  function switchView(viewName, scrollTargetId, telPhase) {
-    if (!views.length) {
-      if (viewName === "telemetry" && telPhase !== undefined) {
-        openTelemetryPhase(telPhase);
-      }
-      return;
-    }
-    const targetPane = document.getElementById(`view-${viewName}`);
-    if (!targetPane) return;
-
-    views.forEach((v) => v.classList.toggle("is-active", v === targetPane));
-    navViewBtns.forEach((b) => {
-      if (b.closest(".nav-desktop")) {
-        b.classList.toggle("is-active", b.dataset.switchView === viewName && !b.dataset.scrollTo);
-      }
-    });
-
-    if (viewName === "telemetry") {
-      if (telPhase !== undefined && telPhase !== null) {
-        openTelemetryPhase(telPhase);
-      }
-    }
-
-    if (window.history && window.history.replaceState) {
-      if (viewName === "telemetry") {
-        const hash = telPhase && telPhase !== "overview" ? `#telemetry/phase-${telPhase}` : "#telemetry";
-        window.history.replaceState(null, "", hash);
-      } else if (viewName === "fpga") {
-        window.history.replaceState(null, "", "#fpga");
-      } else if (scrollTargetId) {
-        window.history.replaceState(null, "", `#${scrollTargetId}`);
-      } else {
-        window.history.replaceState(null, "", "#top");
-      }
-    }
-
-    if (scrollTargetId) {
-      const el = document.getElementById(scrollTargetId);
-      if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 30);
-      }
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+  function badgeHtml(label, style) {
+    if (style === "emerald" || style === "done") return `<span class="badge">${esc(label)}</span>`;
+    if (style === "amber" || style === "active") return `<span class="badge is-amber">${esc(label)}</span>`;
+    return `<span class="mono" style="font-size:12px; color:var(--muted);">${esc(label)}</span>`;
   }
 
-  document.addEventListener("click", (e) => {
-    const trigger = e.target.closest("[data-switch-view]");
-    if (!trigger) return;
-    e.preventDefault();
-    const viewName = trigger.dataset.switchView;
-    const scrollTo = trigger.dataset.scrollTo || null;
-    const phaseRaw = trigger.dataset.phase;
-    const telPhase = phaseRaw !== undefined ? (phaseRaw === "overview" ? "overview" : Number(phaseRaw)) : null;
-    switchView(viewName, scrollTo, telPhase);
-
-    const mobileNav = document.getElementById("mobile-nav");
-    const menuBtn = document.getElementById("menu-toggle");
-    if (mobileNav && mobileNav.classList.contains("is-open")) {
-      mobileNav.classList.remove("is-open");
-      if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  /* 2. Cursor Spotlight Glow & Scroll Reveal */
-  document.querySelectorAll(".bento-card").forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+  function bindSpotlights(root = document) {
+    root.querySelectorAll(".bento-card").forEach((card) => {
+      if (card.dataset.spotlightBound) return;
+      card.dataset.spotlightBound = "1";
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }, { passive: true });
     });
-  });
+  }
 
-  const reveals = Array.from(document.querySelectorAll(".reveal"));
-  if (reveals.length && "IntersectionObserver" in window) {
-    const revObs = new IntersectionObserver(
-      (entries) => {
+  function bindReveals() {
+    const els = Array.from(document.querySelectorAll(".reveal"));
+    if (!els.length) return;
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const obs = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
             e.target.classList.add("is-visible");
-            revObs.unobserve(e.target);
+            obs.unobserve(e.target);
           }
         });
-      },
-      { threshold: 0.05 }
-    );
-    reveals.forEach((el) => revObs.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add("is-visible"));
+      }, { threshold: 0.05 });
+      els.forEach((el) => obs.observe(el));
+    } else {
+      els.forEach((el) => el.classList.add("is-visible"));
+    }
   }
 
-  /* 3. Mobile Menu */
+  /* ------------------------------------------------------------------------
+     Mobile Menu
+     ------------------------------------------------------------------------ */
   const menuBtn = document.getElementById("menu-toggle");
   const mobileNav = document.getElementById("mobile-nav");
+  function closeMobileNav() {
+    if (!mobileNav || !menuBtn) return;
+    mobileNav.classList.remove("is-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
   if (menuBtn && mobileNav) {
     menuBtn.addEventListener("click", () => {
       const open = mobileNav.classList.toggle("is-open");
@@ -119,750 +130,590 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && mobileNav.classList.contains("is-open")) {
-        mobileNav.classList.remove("is-open");
-        menuBtn.setAttribute("aria-expanded", "false");
+        closeMobileNav();
+        menuBtn.focus();
       }
     });
   }
 
-  /* 4. iRacing-Only 15-Phase Data & Dedicated Phase Sub-Pages */
-  const phases = [
-    {
-      n: 1,
-      title: "Environment & Telemetry Acquisition",
-      shortDesc: "Complete — automatic iRacing IBT discovery, 13-channel extraction across 22,325 samples, and verified CSV round-trip integrity.",
-      statusLabel: "Complete · v0.1.0",
-      state: "done",
-      summary: "Established the reproducible Python project structure, iRacing binary discovery via PyIRSDK, required-channel validation, sample alignment, and verified CSV export using a real 60 Hz Toyota GR86 recording at Lime Rock Park Grand Prix.",
-      metrics: [["287", "IBT channels discovered"], ["22,325", "Samples captured"], ["290,225", "Measurements preserved"]],
-      items: [
-        "Automatic iRacing .ibt discovery inside data/raw/ while preserving originals unchanged",
-        "Explicit validation of 13 required channels before extraction",
-        "Sample-count alignment check against SessionTime reference length",
-        "Pandas DataFrame construction and exact CSV round-trip integrity verification",
-        "Initial timestamp interval statistics, missing/non-finite checks, and quality report",
-        "Baseline version tagged v0.1.0"
-      ],
-      specs: [
-        ["Primary Module", "src/acquisition/ibt_reader.py", "IBT binary reader & integrity checks"],
-        ["Reference Dataset", "Toyota GR86 · Lime Rock Park GP", "2,336 m circuit, nominal 60 Hz"],
-        ["Version / Commit", "v0.1.0 · 8551dfc", "Completed December 21, 2026"]
-      ]
-    },
-    {
-      n: 2,
-      title: "iRacing Telemetry File Parser",
-      shortDesc: "Complete — standardized channel naming, SI unit conversions, track/car metadata extraction, and a reusable parser interface.",
-      statusLabel: "Complete · v0.2.0",
-      state: "done",
-      summary: "Refactored acquisition logic into a clean, reusable parse_ibt() API returning a structured TelemetryRecording container with standardized snake_case channel names, normalized SI engineering units, and full iRacing session metadata.",
-      metrics: [["parse_ibt()", "Reusable parser API"], ["SI Units", "m/s · rad · rpm · m"], ["15 / 15", "Phase 2 pytest baseline"]],
-      items: [
-        "Mapped native iRacing headers via IRACING_CHANNEL_MAP to standardized names",
-        "Implemented unit normalization factors",
-        "Extracted track, player vehicle, and session metadata from iRacing headers",
-        "Created structured TelemetryRecording data container",
-        "Added dynamic required and optional channel schema validation",
-        "Finalized Phase 2 docs and tagged v0.2.0"
-      ],
-      specs: [
-        ["Primary Modules", "ibt_reader.py · telemetry_recording.py", "Reusable parser & recording container"],
-        ["Test Coverage", "test_channel_validation · test_unit_normalization · test_ibt_parser", "15 tests passing at Phase 2 baseline"],
-        ["Version / Commit", "v0.2.0 · 65f3ba0", "Committed December 2026"]
-      ]
-    },
-    {
-      n: 3,
-      title: "Data Cleaning, Validation & SQL Storage",
-      shortDesc: "In progress — implemented data cleaning for redundant samples, timestamp discontinuities, and non-finite checks; 20/20 pytest tests passing.",
-      statusLabel: "In Progress · Phase 3",
-      state: "active",
-      summary: "Builds non-destructive iRacing data cleaning and discontinuity segmentation in src/processing/telemetry_cleaner.py before introducing SQL storage for processed sessions and downstream lap queries.",
-      metrics: [["5 Functions", "telemetry_cleaner.py"], ["20 / 20", "Pytest passing"], ["1.5× Gap", "Discontinuity threshold"]],
-      items: [
-        "prepare_cleaning_data() deep-copies telemetry and preserves original source_sample indices",
-        "analyze_timestamp_quality() flags invalid, duplicate, backward, irregular (>10%), and redundant samples",
-        "remove_redundant_samples() drops exact consecutive duplicates without mutating raw data",
-        "analyze_missing_data() counts NaN and infinite measurements per sample row",
-        "analyze_discontinuities() assigns contiguous zero-based segment_id boundaries across gaps and conflicts",
-        "Next: finalize SQL storage schema and multi-session ingestion pipeline"
-      ],
-      specs: [
-        ["Primary Module", "src/processing/telemetry_cleaner.py", "Committed in 8c55bfa"],
-        ["Reference Anomalies", "9 dupes · 1 backward · 26 irregular · 16 gaps", "All preserved & accurately flagged"],
-        ["Automated Tests", "tests/test_telemetry_cleaner.py", "20 / 20 total pytest suite passing"]
-      ]
-    },
-    {
-      n: 4,
-      title: "Lap Segmentation & Filtering",
-      shortDesc: "Planned: automatic iRacing lap and out-lap splitting with OnPitRoad and incident-count filtering.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Splits continuous cleaned iRacing telemetry segments into individual laps, separating flying laps from out-laps, in-laps, pit-road activity, and incident-affected laps.",
-      metrics: [["lap_number", "Boundary channel"], ["OnPitRoad", "Pit-lap filter"], ["Incidents", "Clean-lap flag"]],
-      items: [
-        "Detect lap boundaries using cleaned lap_number transitions and continuous segment_id",
-        "Classify out-laps, in-laps, incomplete laps, and pit-road segments via on_pit_road",
-        "Flag incident laps whenever driver_incident_count increases",
-        "Compute verified per-lap durations cross-checked against last_lap_time",
-        "Persist clean lap index metadata for fast filtering and comparison"
-      ],
-      specs: [
-        ["Target Module", "src/processing/lap_segmentation.py", "Planned Phase 4"],
-        ["Inputs", "Cleaned iRacing DataFrame & segment_id", "Output of Phase 3"],
-        ["Outputs", "Indexed, classified flying-lap records", "Feeds plotting & alignment"]
-      ]
-    },
-    {
-      n: 5,
-      title: "Core Telemetry Plotting",
-      shortDesc: "Planned: synchronized iRacing speed, throttle, brake, steering, RPM, and gear trace visualizations.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Generates crisp, multi-channel time-series plots linking driver inputs directly to vehicle response for any selected iRacing lap.",
-      metrics: [["6+ Traces", "Synchronized subplots"], ["60 Hz", "Native sample rate"], ["Export", "Saved to outputs/"]],
-      items: [
-        "Plot aligned vehicle_speed, throttle, brake, steering_wheel_angle, engine_speed, and gear",
-        "Overlay two iRacing laps visually for rapid qualitative comparison",
-        "Highlight braking zones, full-throttle stretches, and gear-shift points",
-        "Export clean static engineering figures into outputs/ separate from source data"
-      ],
-      specs: [
-        ["Target Module", "src/visualization/", "Planned Phase 5"],
-        ["Key Channels", "Speed, Throttle, Brake, Steering, RPM, Gear", "Standardized SI units"],
-        ["Validation", "Visual alignment against raw SessionTime", "No fabricated smoothing"]
-      ]
-    },
-    {
-      n: 6,
-      title: "Distance Alignment",
-      shortDesc: "Planned: resampling iRacing channels onto uniform lap_distance and lap_progress grids.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Converts time-indexed iRacing laps onto a shared spatial grid using lap_distance (m) and lap_progress (0–1) so every braking point and apex aligns meter-for-meter across laps of different speeds.",
-      metrics: [["lap_distance", "Meters around track"], ["lap_progress", "Normalized 0–1"], ["Uniform", "Spatial resampling"]],
-      items: [
-        "Verify monotonic lap_distance progression inside each continuous lap",
-        "Resample continuous channels (speed, throttle, brake, steering) via interpolation",
-        "Handle discrete signals (gear, flags) safely without invalid fractional values",
-        "Quantify interpolation error to ensure fidelity around sharp braking transitions"
-      ],
-      specs: [
-        ["Target Module", "src/processing/distance_alignment.py", "Planned Phase 6"],
-        ["Primary Key", "lap_distance (m) / lap_progress", "Lime Rock reference: 2,336 m"],
-        ["Outputs", "Distance-aligned multi-lap arrays", "Enables accurate Delta-T math"]
-      ]
-    },
-    {
-      n: 7,
-      title: "Reference Lap & Time Delta",
-      shortDesc: "Planned: distance-aligned cumulative Delta-T calculation comparing any iRacing lap against a reference lap.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Computes cumulative and instantaneous time gain/loss between a target lap and a reference lap along the entire iRacing circuit.",
-      metrics: [["Δt(s)", "Cumulative delta"], ["dΔt/ds", "Time-loss slope"], ["SQL", "Lap retrieval"]],
-      items: [
-        "Integrate inverse speed (ds / v) along aligned distance grids to compute cumulative Delta-T",
-        "Compute local delta gradient to pinpoint exact zones of time loss or gain",
-        "Select reference laps programmatically (fastest clean lap, median lap, or user choice)",
-        "Cross-check integrated lap time against recorded iRacing lap timing"
-      ],
-      specs: [
-        ["Target Module", "src/analysis/time_delta.py", "Planned Phase 7"],
-        ["Inputs", "Phase 6 distance-aligned iRacing laps", "Requires continuous clean laps"],
-        ["Outputs", "Delta-T curves & ranked loss intervals", "Feeds corner attribution"]
-      ]
-    },
-    {
-      n: 8,
-      title: "Track Mapping & Corner Segmentation",
-      shortDesc: "Planned: automatic iRacing corner detection, braking/apex/exit markers, and track map overlays.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Builds circuit geometry maps and segments each iRacing track into named straights and corners with repeatable entry, apex, and exit distance windows.",
-      metrics: [["Corners", "Repeatable segments"], ["Zones", "Entry · Apex · Exit"], ["Track Map", "Spatial overlay"]],
-      items: [
-        "Detect corner zones using speed minima, steering curvature, and braking onset",
-        "Define consistent entry, braking, minimum-speed apex, and exit distance markers",
-        "Support reusable circuit definition files for each iRacing track",
-        "Overlay Delta-T loss heatmaps directly onto the track map"
-      ],
-      specs: [
-        ["Target Module", "src/analysis/track_mapping.py", "Planned Phase 8"],
-        ["First Circuit", "Lime Rock Park GP", "Expandable to other iRacing tracks"],
-        ["Outputs", "Corner boundary definitions & track plots", "Inputs for corner metrics"]
-      ]
-    },
-    {
-      n: 9,
-      title: "Corner Performance Analysis",
-      shortDesc: "Planned: braking point, minimum apex speed, trail-braking, and throttle-exit loss attribution per corner.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Breaks down every corner of an iRacing lap into actionable driver metrics — identifying whether time was lost under braking, at mid-corner minimum speed, or on corner exit.",
-      metrics: [["Braking", "Point & peak pressure"], ["Apex", "Min corner speed"], ["Exit", "Throttle pickup"]],
-      items: [
-        "Extract braking initiation point, release point, and peak brake magnitude",
-        "Calculate apex minimum speed and apex distance relative to the reference lap",
-        "Quantify coast time, throttle pickup delay, and exit speed gain",
-        "Rank corners by total seconds lost to prioritize driver coaching focus"
-      ],
-      specs: [
-        ["Target Module", "src/analysis/corner_analysis.py", "Planned Phase 9"],
-        ["Inputs", "Corner windows + aligned iRacing laps", "Phases 6–8 outputs"],
-        ["Outputs", "Structured per-corner metric table", "Feeds reporting & dashboard"]
-      ]
-    },
-    {
-      n: 10,
-      title: "Driver Consistency & Statistics",
-      shortDesc: "Planned: SQL-backed variance and repeatability metrics across iRacing stints and sessions.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Aggregates corner and lap metrics across multi-lap iRacing stints stored in SQL to distinguish repeatable pace from one-off mistakes and quantify tire/fuel evolution.",
-      metrics: [["SQL", "Stint queries"], ["Variance", "Lap & corner spread"], ["Trends", "Stint degradation"]],
-      items: [
-        "Query clean laps across sessions using SQL for fast statistical aggregation",
-        "Measure standard deviation and interquartile range of lap times and corner speeds",
-        "Track braking-point and throttle-pickup scatter to expose consistency bottlenecks",
-        "Estimate theoretical best lap from best repeatable sector performances"
-      ],
-      specs: [
-        ["Target Module", "src/analysis/consistency.py", "Planned Phase 10"],
-        ["Storage", "SQL database from Phase 3", "Multi-session historical queries"],
-        ["Outputs", "Stint summaries & repeatability scores", "Highlights highest-leverage gains"]
-      ]
-    },
-    {
-      n: 11,
-      title: "Vehicle Dynamics Modeling",
-      shortDesc: "Planned: understeer/oversteer balance, friction-circle usage, and load-transfer diagnostics for iRacing cars.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Extends driver analysis into engineering balance diagnostics by adding optional iRacing chassis/IMU/wheel channels to evaluate grip utilization and handling balance.",
-      metrics: [["G-G Plot", "Friction circle"], ["Balance", "Understeer gradient"], ["Optional Ch", "Dynamic schema"]],
-      items: [
-        "Build lateral vs. longitudinal acceleration (G-G) friction-circle utilization plots",
-        "Estimate neutral-steer vs. actual steering angle to quantify understeer/oversteer",
-        "Analyze yaw behavior and combined braking-turning trail-brake efficiency",
-        "Gracefully enable optional iRacing channels per car without breaking core analysis"
-      ],
-      specs: [
-        ["Target Module", "src/analysis/vehicle_dynamics.py", "Planned Phase 11"],
-        ["Optional Channels", "LatAccel, LongAccel, YawRate, wheel speeds", "Checked via Phase 2 schema"],
-        ["Outputs", "Balance & grip-utilization diagnostics", "Supports setup decisions"]
-      ]
-    },
-    {
-      n: 12,
-      title: "Setup Comparison Experiments",
-      shortDesc: "Planned: SQL-backed iRacing setup A/B diffs mapped directly to sector time and balance changes.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Links car setup snapshots directly to measured on-track iRacing results so setup changes are evaluated with controlled, evidence-based comparisons rather than guesswork.",
-      metrics: [["A/B Diff", "Setup deltas"], ["SQL", "Experiment log"], ["Correlation", "Pace & balance"]],
-      items: [
-        "Parse and version setup parameters alongside session metadata in SQL",
-        "Generate structured parameter diffs between baseline and candidate iRacing setups",
-        "Compare stint pace, corner balance, and consistency across controlled runs",
-        "Flag confounding variables (track temp, fuel load, tire age, wind)"
-      ],
-      specs: [
-        ["Target Module", "src/analysis/setup_comparison.py", "Planned Phase 12"],
-        ["Storage", "SQL experiment & setup tables", "Cross-session A/B tracking"],
-        ["Outputs", "Setup-vs-performance comparison reports", "Feeds automated recommendations"]
-      ]
-    },
-    {
-      n: 13,
-      title: "Interactive Dash / Plotly App",
-      shortDesc: "Planned: unified interactive iRacing telemetry web workspace built with Dash and Plotly.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Brings acquisition, lap selection, synchronized trace zooming, Delta-T overlays, track maps, and corner tables together inside a single interactive Dash/Plotly application.",
-      metrics: [["Dash", "Web app shell"], ["Plotly", "Interactive traces"], ["Linked", "Zoom & hover sync"]],
-      items: [
-        "Session and lap selector backed directly by SQL queries",
-        "Synchronized zoom/hover across speed, throttle, brake, steering, and Delta-T plots",
-        "Interactive circuit map linked to cursor distance along the lap",
-        "Integrated corner breakdown table and setup comparison view"
-      ],
-      specs: [
-        ["Target Module", "src/application/", "Planned Phase 13"],
-        ["Stack", "Python · Dash · Plotly · SQL", "Connects Phases 3–12 modules"],
-        ["Goal", "Fast, single-workspace engineering review", "Zero manual CSV wrangling"]
-      ]
-    },
-    {
-      n: 14,
-      title: "Automated Engineering Reports",
-      shortDesc: "Planned: prioritized iRacing driver coaching and setup debrief reports generated from telemetry.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Synthesizes time-delta, corner, consistency, dynamics, and setup findings into concise, ranked engineering debrief reports explaining where time is lost and why.",
-      metrics: [["Ranked", "Top loss corners"], ["Evidence", "Backed by metrics"], ["Export", "Shareable summary"]],
-      items: [
-        "Rank corners and phases by quantified time loss and repeatability",
-        "Pair every observation with supporting measurements (speed, brake point, delta)",
-        "Separate driver-technique opportunities from car-balance/setup trends",
-        "Generate clean exportable summaries saved under outputs/"
-      ],
-      specs: [
-        ["Target Module", "src/reporting/", "Planned Phase 14"],
-        ["Inputs", "Corner, consistency, dynamics & setup outputs", "Phases 9–12"],
-        ["Outputs", "Prioritized engineering debrief report", "Traceable to source samples"]
-      ]
-    },
-    {
-      n: 15,
-      title: "System Validation & Release",
-      shortDesc: "Planned: multi-dataset iRacing regression testing, validation audit, and v1.0 documentation.",
-      statusLabel: "Planned",
-      state: "planned",
-      summary: "Verifies the complete end-to-end iRacing pipeline across multiple cars and circuits with automated regression tests, performance benchmarks, and polished technical documentation.",
-      metrics: [["Multi-Car", "iRacing test suite"], ["End-to-End", "Pipeline CI checks"], ["v1.0", "Release docs"]],
-      items: [
-        "Run full acquisition-to-report tests across multiple iRacing cars and tracks",
-        "Verify edge cases: missing optional channels, short sessions, and corrupted gaps",
-        "Benchmark parser, SQL query, and dashboard responsiveness on large sessions",
-        "Finalize architecture docs, TDD alignment, and portfolio release notes"
-      ],
-      specs: [
-        ["Target Scope", "tests/ · docs/ · README.md", "Planned Phase 15"],
-        ["Milestone", "v1.0 Release", "Verified iRacing-only platform"],
-        ["Deliverable", "Validated end-to-end engineering portfolio piece", "Reproducible setup"]
-      ]
-    }
-  ];
+  /* ------------------------------------------------------------------------
+     Boot: load data/portfolio.json once
+     ------------------------------------------------------------------------ */
+  let DATA = null;
+  let lastTrigger = null;
 
-  // Home page flagship roadmap dots
-  const stripEl = document.getElementById("phase-strip");
-  const pTitle = document.getElementById("phase-title");
-  const pDesc = document.getElementById("phase-desc");
-  const pOpenBtn = document.getElementById("phase-open-btn");
+  function renderProjectCards(container, projects, telemetry) {
+    const flagship = projects.find((p) => p.flagship);
+    const regular = projects.filter((p) => !p.flagship);
+    const activePhase = telemetry.phases.find((p) => p.state === "active") || telemetry.phases[0];
 
-  if (stripEl) {
-    phases.forEach((p, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "phase-dot" + (p.state === "done" ? " is-done" : p.state === "active" ? " is-active" : "") + (idx === 2 ? " is-selected" : "");
-      btn.textContent = String(p.n).padStart(2, "0");
-      btn.setAttribute("aria-label", `Phase ${p.n}: ${p.title}`);
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", idx === 2 ? "true" : "false");
+    const flagshipHtml = flagship ? `
+      <article class="bento-card bento-flagship project-card reveal" data-categories="${esc(flagship.categories.join(" "))}">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            ${badgeHtml(flagship.badge, flagship.badgeStyle)}
+            <span class="evidence-chip">${esc(flagship.evidenceType)}</span>
+          </div>
+          <h3>${esc(flagship.title)}</h3>
+          <p>${esc(flagship.shortDesc)}</p>
+          <div class="tags" style="margin-top:14px;">
+            ${flagship.tags.map((t) => `<span>${esc(t)}</span>`).join("")}
+          </div>
+          <div style="margin-top:20px; display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-primary btn-sm" type="button" data-switch-view="telemetry">Open full platform page &rarr;</button>
+            <button class="btn btn-glass btn-sm" type="button" data-open-case="${esc(flagship.id)}">Quick summary</button>
+            ${flagship.docUrl ? `<a class="btn btn-glass btn-sm" href="${esc(flagship.docUrl)}" target="_blank" rel="noopener">${esc(flagship.docLabel || "TDD")} &nearr;</a>` : ""}
+            ${flagship.repoUrl ? `<a class="btn btn-glass btn-sm" href="${esc(flagship.repoUrl)}" target="_blank" rel="noopener">GitHub repo &nearr;</a>` : ""}
+          </div>
+        </div>
 
-      btn.addEventListener("click", () => {
-        stripEl.querySelectorAll(".phase-dot").forEach((c) => {
-          c.classList.remove("is-selected");
-          c.setAttribute("aria-selected", "false");
+        <div class="roadmap-panel" aria-label="15-phase telemetry roadmap">
+          <div class="roadmap-head">
+            <span>15-Phase Roadmap</span>
+            <span class="mono" style="color:var(--emerald-bright);">${telemetry.completedCount} complete &middot; Phase ${activePhase.n} active</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuenow="${telemetry.progressPct}" aria-valuemin="0" aria-valuemax="100" aria-label="Roadmap progress">
+            <div class="progress-fill" style="width:${telemetry.progressPct}%;"></div>
+          </div>
+          <div class="phase-dots" id="phase-strip" role="tablist" aria-label="Select roadmap phase"></div>
+          <div class="phase-info" aria-live="polite">
+            <div class="phase-info-title" id="phase-title">Phase ${pad(activePhase.n)} &mdash; ${esc(activePhase.title)}</div>
+            <div class="phase-info-desc" id="phase-desc">${esc(activePhase.shortDesc)}</div>
+            <div class="phase-preview-actions">
+              <button class="roadmap-row-btn" id="phase-open-btn" type="button" data-switch-view="telemetry" data-phase="${activePhase.n}">Open Phase ${pad(activePhase.n)} page &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </article>` : "";
+
+    const cardsHtml = regular.map((p) => `
+      <article class="bento-card project-card${p.wide ? " bento-wide" : ""} reveal" data-categories="${esc(p.categories.join(" "))}">
+        <div class="card-preview" aria-hidden="true">
+          <span class="card-preview-tag">${esc(p.previewTag)}</span>
+          <div class="mini-ui">
+            <div class="mini-ui-head"><span>${esc(p.previewLeft)}</span><span style="color:${p.badgeStyle === "amber" ? "#fcd34d" : "#34d399"};">${esc(p.previewRight)}</span></div>
+            ${PREVIEW_SVGS[p.previewSvg] || ""}
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            ${badgeHtml(p.badge, p.badgeStyle)}
+            <span class="card-date">${esc(p.date)}</span>
+          </div>
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.shortDesc)}</p>
+          <div class="tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+          <div class="card-footer" style="flex-wrap:wrap;">
+            <button class="text-link" type="button" data-open-case="${esc(p.id)}">
+              ${p.viewTarget ? "Quick summary" : "Read case study"} ${ARROW_SVG}
+            </button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${p.repoUrl ? `<a class="btn btn-glass btn-sm" href="${esc(p.repoUrl)}" target="_blank" rel="noopener">${p.viewTarget ? "Code" : "GitHub"} &nearr;</a>` : ""}
+              ${p.viewTarget ? `<button class="btn btn-glass btn-sm" type="button" data-switch-view="${esc(p.viewTarget)}">Case study &rarr;</button>` : ""}
+            </div>
+          </div>
+        </div>
+      </article>`).join("");
+
+    container.innerHTML = flagshipHtml + cardsHtml;
+
+    const stripEl = document.getElementById("phase-strip");
+    const pTitle = document.getElementById("phase-title");
+    const pDesc = document.getElementById("phase-desc");
+    const pOpenBtn = document.getElementById("phase-open-btn");
+    if (stripEl) {
+      telemetry.phases.forEach((ph) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "phase-dot" + (ph.state === "done" ? " is-done" : ph.state === "active" ? " is-active" : "") + (ph.n === activePhase.n ? " is-selected" : "");
+        btn.textContent = pad(ph.n);
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(ph.n === activePhase.n));
+        btn.setAttribute("aria-label", `Phase ${ph.n}: ${ph.title} (${ph.statusLabel})`);
+        btn.addEventListener("click", () => {
+          stripEl.querySelectorAll(".phase-dot").forEach((c) => {
+            c.classList.remove("is-selected");
+            c.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("is-selected");
+          btn.setAttribute("aria-selected", "true");
+          pTitle.textContent = `Phase ${pad(ph.n)} — ${ph.title}`;
+          pDesc.textContent = ph.shortDesc;
+          pOpenBtn.textContent = `Open Phase ${pad(ph.n)} page →`;
+          pOpenBtn.dataset.phase = String(ph.n);
         });
-        btn.classList.add("is-selected");
-        btn.setAttribute("aria-selected", "true");
-        if (pTitle) pTitle.textContent = `Phase ${String(p.n).padStart(2, "0")} — ${p.title}`;
-        if (pDesc) pDesc.textContent = p.shortDesc;
-        if (pOpenBtn) {
-          pOpenBtn.textContent = `Open Phase ${String(p.n).padStart(2, "0")} page →`;
-          pOpenBtn.dataset.phase = String(p.n);
-        }
+        stripEl.appendChild(btn);
       });
-      stripEl.appendChild(btn);
-    });
+    }
   }
 
-  // Telemetry Platform dedicated phase sub-pages
-  const telNavBar = document.getElementById("tel-phase-nav-pills");
-  const telOverviewPane = document.getElementById("tel-overview-pane");
-  const telPhasePane = document.getElementById("tel-phase-pane");
-  const telOverviewBtn = document.getElementById("tel-nav-overview-btn");
-  const telRoadmapTbody = document.getElementById("tel-roadmap-tbody");
+  function renderTelemetryView(container, data) {
+    const t = data.telemetry;
+    const telProj = data.projects.find((p) => p.id === "telemetry");
+    const backControl = PAGE_MODE === "home"
+      ? `<button class="back-link" type="button" data-switch-view="home">&larr; Back to portfolio overview</button>`
+      : `<a class="back-link" href="index.html#projects">&larr; Back to portfolio overview</a>`;
+    const fpgaSwitch = PAGE_MODE === "home"
+      ? `<button class="btn btn-glass btn-sm" type="button" data-switch-view="fpga">Switch to FPGA Bench &rarr;</button>`
+      : `<a class="btn btn-glass btn-sm" href="fpga-motorsport.html">FPGA Bench &rarr;</a>`;
 
-  function statusBadgeHtml(p) {
-    if (p.state === "done") return `<span class="badge">${p.statusLabel}</span>`;
-    if (p.state === "active") return `<span class="badge is-amber">${p.statusLabel}</span>`;
-    return `<span class="mono" style="font-size:12px; color:var(--muted);">${p.statusLabel}</span>`;
-  }
+    container.innerHTML = `
+      <section class="case-hero">
+        <div class="wrap case-hero-grid">
+          <div>
+            ${backControl}
+            <span class="kicker" style="display:block;">${esc(t.kicker)}</span>
+            ${PAGE_MODE === "telemetry" ? `<h1>${esc(t.title)}</h1>` : `<h2 class="case-title">${esc(t.title)}</h2>`}
+            <p class="lead">${esc(t.lead)}</p>
+            <div class="tags" style="margin-top:20px;">
+              ${t.tags.map((x) => `<span>${esc(x)}</span>`).join("")}
+            </div>
+            <div style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href="${esc(telProj.docUrl)}" target="_blank" rel="noopener">Read Technical Design Doc (TDD) &nearr;</a>
+              <a class="btn btn-glass btn-sm" href="${esc(telProj.repoUrl)}" target="_blank" rel="noopener">View GitHub Repository &nearr;</a>
+              ${fpgaSwitch}
+            </div>
+          </div>
+          <aside class="bento-card facts-card" aria-label="Platform status">
+            <span class="badge is-amber" style="width:fit-content;">${esc(t.statusBadge)}</span>
+            <div>
+              <div class="roadmap-head" style="margin-bottom:6px; font-size:12px;">
+                <span>Roadmap Progress</span>
+                <span class="mono" style="color:var(--emerald-bright);">${t.completedCount} / ${t.totalPhases} Complete</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:0;" role="progressbar" aria-valuenow="${t.progressPct}" aria-valuemin="0" aria-valuemax="100" aria-label="Telemetry roadmap progress">
+                <div class="progress-fill" style="width:${t.progressPct}%;"></div>
+              </div>
+            </div>
+            ${t.facts.map((f) => `<div class="fact-item"><div class="k">${esc(f.k)}</div><div class="v">${esc(f.v)}</div></div>`).join("")}
+          </aside>
+        </div>
+      </section>
 
-  function renderTelemetryPhase(phaseNum) {
-    const p = phases.find((item) => item.n === phaseNum);
-    if (!p || !telPhasePane) return;
+      <div class="wrap tel-phase-nav-wrap" id="tel-phase-nav">
+        <nav class="bento-card tel-phase-nav" aria-label="Telemetry platform phase pages">
+          <span class="tel-phase-nav-label">Pages</span>
+          <button class="tel-nav-overview is-selected" id="tel-nav-overview-btn" type="button" data-tel-phase="overview" aria-current="page">Overview</button>
+          <div class="phase-dots" id="tel-phase-nav-pills" role="tablist" aria-label="Select phase page 1 to 15"></div>
+        </nav>
+      </div>
 
-    const prev = phaseNum > 1 ? phaseNum - 1 : null;
-    const next = phaseNum < phases.length ? phaseNum + 1 : null;
-    const pad = (n) => String(n).padStart(2, "0");
-
-    const listCls = p.state === "done" ? "phase-list is-done" : p.state === "active" ? "phase-list is-active" : "phase-list";
-
-    telPhasePane.innerHTML = `
-      <div class="phase-page-top">
-        <button class="back-link" type="button" data-tel-phase="overview" style="margin:0;">&larr; Telemetry Overview</button>
-        <div class="phase-pager">
-          ${prev ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${prev}">&larr; Phase ${pad(prev)}</button>` : ""}
-          ${next ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${next}">Phase ${pad(next)} &rarr;</button>` : ""}
+      <div class="tel-phase-subview is-active" id="tel-overview-pane">
+        <div class="wrap case-layout">
+          <aside class="bento-card toc" aria-label="Telemetry overview sections">
+            <div class="toc-title">On this page</div>
+            <a href="#tel-pipeline">Architecture &amp; parser</a>
+            <a href="#tel-dataset">Reference dataset audit</a>
+            <a href="#tel-cleaning">Phase 3 cleaning engine</a>
+            <a href="#tel-roadmap">All 15 phase pages</a>
+          </aside>
+          <div class="case-content">
+            <section class="bento-card case-card" id="tel-pipeline">
+              <h2>Architecture &amp; reusable iRacing parser</h2>
+              <p>Raw iRacing <code>.ibt</code> files remain immutable inside <code>data/raw/</code> while <code>src/acquisition/ibt_reader.py</code> exposes a reusable <code>parse_ibt()</code> interface returning a structured <code>TelemetryRecording</code> container. SQL storage and Dash/Plotly visualization are planned downstream phases and are not yet implemented.</p>
+              <div class="pipeline" style="margin-top:18px;">
+                ${t.pipeline.map((n, i) => `<span class="pipe-node">${esc(n)}</span>${i < t.pipeline.length - 1 ? '<span class="pipe-arrow" aria-hidden="true">&rarr;</span>' : ""}`).join("")}
+              </div>
+              <div class="equation-block">recording = parse_ibt(Path("data/raw/example.ibt"))</div>
+            </section>
+            <section class="bento-card case-card" id="tel-dataset">
+              <h2>Reference dataset &amp; quality audit</h2>
+              <p>Verified against a real 60 Hz iRacing recording (Toyota GR86 at Lime Rock Park Grand Prix, 2,336 m). Out of 287 discovered header definitions, 13 core channels were extracted across 22,325 samples.</p>
+              <div class="table-scroll" style="margin-top:16px;" tabindex="0" aria-label="Scrollable dataset audit table">
+                <table class="data-table">
+                  <thead><tr><th>Check / Metric</th><th>Measured Value</th><th>Engineering Outcome</th></tr></thead>
+                  <tbody>${t.datasetAudit.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+                </table>
+              </div>
+            </section>
+            <section class="bento-card case-card" id="tel-cleaning">
+              <h2>Phase 3: Telemetry cleaning &amp; discontinuity detection</h2>
+              <p>Implemented in <code>src/processing/telemetry_cleaner.py</code> (commit <code>8c55bfa</code>), preserving original sample indices while filtering exact consecutive duplicates and flagging non-finite values and time discontinuities. SQL database storage remains pending.</p>
+              <div class="tags" style="margin-top:14px;">
+                ${t.cleaningFunctions.map((fn) => `<span>${esc(fn)}</span>`).join("")}
+              </div>
+              <div style="margin-top:16px;">
+                <button class="roadmap-row-btn" type="button" data-tel-phase="3">Open Phase 03 dedicated page &rarr;</button>
+              </div>
+            </section>
+            <section class="bento-card case-card" id="tel-roadmap">
+              <h2>15-Phase iRacing development roadmap</h2>
+              <p style="margin-bottom:14px;">Select any phase below to open its dedicated page with shareable URL routing.</p>
+              <div class="table-scroll" tabindex="0" aria-label="Scrollable 15-phase roadmap table">
+                <table class="data-table">
+                  <thead><tr><th>Phase</th><th>Focus</th><th>Status</th><th style="text-align:right;">Page</th></tr></thead>
+                  <tbody id="tel-roadmap-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
 
-      <article class="bento-card phase-detail-card">
-        <div class="phase-detail-header">
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="kicker" style="margin:0;">iRacing Telemetry Platform &middot; Phase ${pad(p.n)} of 15</span>
-            ${statusBadgeHtml(p)}
-          </div>
-          <h3>Phase ${pad(p.n)} &mdash; ${p.title}</h3>
-          <p>${p.summary}</p>
-        </div>
+      <div class="tel-phase-subview" id="tel-phase-pane"></div>
+    `;
 
-        <div class="phase-metrics-grid">
-          ${p.metrics.map(([v, k]) => `<div class="phase-metric-box"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("")}
-        </div>
+    const navPills = document.getElementById("tel-phase-nav-pills");
+    const tbody = document.getElementById("tel-roadmap-tbody");
+    t.phases.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "phase-dot" + (p.state === "done" ? " is-done" : p.state === "active" ? " is-active" : "");
+      btn.dataset.telPhase = String(p.n);
+      btn.textContent = pad(p.n);
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", "false");
+      btn.setAttribute("aria-label", `Open Phase ${p.n}: ${p.title} (${p.statusLabel})`);
+      navPills.appendChild(btn);
+    });
+    tbody.innerHTML = t.phases.map((p) => `
+      <tr>
+        <td class="mono" style="white-space:nowrap;">Phase ${pad(p.n)}</td>
+        <td><strong>${esc(p.title)}</strong></td>
+        <td>${badgeHtml(p.statusLabel, p.state)}</td>
+        <td style="text-align:right;"><button class="roadmap-row-btn" type="button" data-tel-phase="${p.n}">Open &rarr;</button></td>
+      </tr>`).join("");
+  }
 
-        <div>
-          <div class="phase-section-label">${p.state === "done" ? "Completed Work" : p.state === "active" ? "Active & Next Work" : "Planned Deliverables"}</div>
-          <ul class="${listCls}">
-            ${p.items.map((it) => `<li><span>${it}</span></li>`).join("")}
-          </ul>
-        </div>
+  function renderFpgaView(container, data) {
+    const f = data.fpga;
+    const fpgaProj = data.projects.find((p) => p.id === "fpga");
+    const backControl = PAGE_MODE === "home"
+      ? `<button class="back-link" type="button" data-switch-view="home">&larr; Back to portfolio overview</button>`
+      : `<a class="back-link" href="index.html#projects">&larr; Back to portfolio overview</a>`;
+    const telSwitch = PAGE_MODE === "home"
+      ? `<button class="btn btn-glass btn-sm" type="button" data-switch-view="telemetry">Switch to Telemetry Platform &rarr;</button>`
+      : `<a class="btn btn-glass btn-sm" href="telemetry-platform.html">Telemetry Platform &rarr;</a>`;
 
-        <div>
-          <div class="phase-section-label">Phase Specifications</div>
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead><tr><th>Attribute</th><th>Value</th><th>Notes</th></tr></thead>
-              <tbody>
-                ${p.specs.map(([a, b, c]) => `<tr><td>${a}</td><td><code>${b}</code></td><td>${c}</td></tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="phase-footer-nav">
+    container.innerHTML = `
+      <section class="case-hero">
+        <div class="wrap case-hero-grid">
           <div>
-            ${prev ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${prev}">&larr; Phase ${pad(prev)}: ${phases[prev - 1].title}</button>` : `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="overview">&larr; Back to Overview</button>`}
+            ${backControl}
+            <span class="kicker" style="display:block;">${esc(f.kicker)}</span>
+            ${PAGE_MODE === "fpga" ? `<h1>${esc(f.title)}</h1>` : `<h2 class="case-title">${esc(f.title)}</h2>`}
+            <p class="lead">${esc(f.lead)}</p>
+            <div class="tags" style="margin-top:20px;">
+              ${f.tags.map((x) => `<span>${esc(x)}</span>`).join("")}
+            </div>
+            <div style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href="${esc(fpgaProj.repoUrl)}" target="_blank" rel="noopener">View GitHub Repository &nearr;</a>
+              ${telSwitch}
+            </div>
           </div>
-          <div>
-            ${next ? `<button class="btn btn-primary btn-sm" type="button" data-tel-phase="${next}">Phase ${pad(next)}: ${phases[next - 1].title} &rarr;</button>` : `<button class="btn btn-primary btn-sm" type="button" data-tel-phase="overview">Back to Overview</button>`}
-          </div>
+          <aside class="bento-card facts-card" aria-label="FPGA project summary">
+            <span class="badge" style="width:fit-content;">${esc(f.statusBadge)}</span>
+            <div>
+              <div class="roadmap-head" style="margin-bottom:6px; font-size:12px;">
+                <span>Completion</span>
+                <span class="mono" style="color:var(--emerald-bright);">100%</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:0;" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="FPGA completion">
+                <div class="progress-fill" style="width:100%;"></div>
+              </div>
+            </div>
+            ${f.facts.map((x) => `<div class="fact-item"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div></div>`).join("")}
+          </aside>
         </div>
-      </article>
+      </section>
+
+      <div class="wrap case-layout">
+        <aside class="bento-card toc" aria-label="FPGA case study sections">
+          <div class="toc-title">On this page</div>
+          <a href="#fpga-architecture">System architecture</a>
+          <a href="#fpga-rtl">16 VHDL modules</a>
+          <a href="#fpga-waveforms">ModelSim waveforms</a>
+          <a href="#fpga-verification">Quartus &amp; verification</a>
+          <a href="#fpga-ai">AI contribution</a>
+          <a href="#fpga-checklist">Completion checklist</a>
+        </aside>
+        <div class="case-content">
+          <section class="bento-card case-card" id="fpga-architecture">
+            <h2>System architecture &amp; clock-domain synchronization</h2>
+            <p>Two independently knob-controlled DC motors feed 3.3 V encoder pulses into <code>motorsport_top.vhd</code> on the DE2-115. Because encoder edges are asynchronous to the 50 MHz system clock, each input passes through a <strong>two-stage flip-flop synchronizer</strong> to <em>reduce the probability of metastability propagating</em> into downstream logic by allowing one 20 ns clock period for the first stage to settle before the second stage samples it.</p>
+            <p>Accepted rising edges drive independent period counters with a 250 ms missing-pulse timeout, multicycle RPM calculation, stabilized seven-segment displays, nine diagnostic LEDs, and bidirectional 115,200-baud UART telemetry with XOR checksum validation.</p>
+            <div class="pipeline" style="margin-top:18px;">
+              ${f.pipeline.map((n, i) => `<span class="pipe-node">${esc(n)}</span>${i < f.pipeline.length - 1 ? '<span class="pipe-arrow" aria-hidden="true">&rarr;</span>' : ""}`).join("")}
+            </div>
+            <div class="equation-block">RPM = (60 &times; 50,000,000 Hz) / (N_ticks &times; 1,120 edges/rev)</div>
+          </section>
+
+          <section class="bento-card case-card" id="fpga-rtl">
+            <h2>16 VHDL RTL modules &amp; protocol stack</h2>
+            <div class="table-scroll" tabindex="0" aria-label="Scrollable VHDL module table">
+              <table class="data-table">
+                <thead><tr><th>Subsystem</th><th>Modules</th><th>Responsibility</th></tr></thead>
+                <tbody>${f.modules.map((r) => `<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bento-card case-card" id="fpga-waveforms">
+            <h2>ModelSim simulation waveforms</h2>
+            <p>Simulated timing captures saved as optimized lossless WebP assets with PNG fallback. Wide captures scroll inside their own container to prevent horizontal page overflow.</p>
+            <div class="evidence-gallery">
+              ${f.waveforms.map((w) => `
+                <figure>
+                  <div class="evidence-frame" tabindex="0" aria-label="Horizontally scrollable waveform capture">
+                    <picture>
+                      <source srcset="${esc(w.webp)}" type="image/webp" />
+                      <img src="${esc(w.png)}" width="${w.width}" height="${w.height}" loading="${PAGE_MODE === "fpga" ? "eager" : "lazy"}" decoding="async" alt="${esc(w.alt)}" />
+                    </picture>
+                  </div>
+                  <figcaption>
+                    <span><strong>${esc(w.title)}:</strong> ${esc(w.caption)}</span>
+                    <span class="scroll-hint">Scroll frame &harr;</span>
+                  </figcaption>
+                </figure>`).join("")}
+            </div>
+          </section>
+
+          <section class="bento-card case-card" id="fpga-verification">
+            <h2>Quartus Fitter, TimeQuest &amp; verification</h2>
+            <div class="table-scroll" tabindex="0" aria-label="Scrollable verification metrics table">
+              <table class="data-table">
+                <thead><tr><th>Metric</th><th>Measured Value</th><th>Evidence Type</th></tr></thead>
+                <tbody>${f.verification.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bento-card case-card" id="fpga-ai">
+            <h2>Authorship &amp; AI assistance disclosure</h2>
+            <div class="table-scroll" tabindex="0" aria-label="Scrollable AI contribution table">
+              <table class="data-table">
+                <thead><tr><th>Subsystem</th><th>Primary Authoring</th><th>AI Assistance</th></tr></thead>
+                <tbody>${f.aiDisclosure.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bento-card case-card" id="fpga-checklist">
+            <h2>Completion checklist</h2>
+            <ul class="checklist">
+              ${f.checklist.map((item) => `<li>${esc(item)}</li>`).join("")}
+            </ul>
+          </section>
+        </div>
+      </div>
     `;
   }
 
-  function openTelemetryPhase(target) {
-    if (!telOverviewPane || !telPhasePane) return;
-    const isOverview = target === "overview" || target === null || target === undefined;
+  function openTelemetryPhase(target, pushHistory = false) {
+    const overviewPane = document.getElementById("tel-overview-pane");
+    const phasePane = document.getElementById("tel-phase-pane");
+    const overviewBtn = document.getElementById("tel-nav-overview-btn");
+    const pillsWrap = document.getElementById("tel-phase-nav-pills");
+    if (!overviewPane || !phasePane || !DATA) return;
 
-    if (telOverviewBtn) {
-      telOverviewBtn.classList.toggle("is-selected", isOverview);
-      telOverviewBtn.setAttribute("aria-selected", String(isOverview));
+    const phases = DATA.telemetry.phases;
+    const isOverview = target === "overview" || target === null || target === undefined;
+    const phaseNum = isOverview ? null : Number(target);
+
+    if (overviewBtn) {
+      overviewBtn.classList.toggle("is-selected", isOverview);
+      overviewBtn.setAttribute("aria-current", isOverview ? "page" : "false");
     }
-    if (telNavBar) {
-      telNavBar.querySelectorAll(".phase-dot").forEach((btn) => {
-        const active = !isOverview && Number(btn.dataset.telPhase) === Number(target);
+    if (pillsWrap) {
+      pillsWrap.querySelectorAll(".phase-dot").forEach((btn) => {
+        const active = !isOverview && Number(btn.dataset.telPhase) === phaseNum;
         btn.classList.toggle("is-selected", active);
         btn.setAttribute("aria-selected", String(active));
       });
     }
 
     if (isOverview) {
-      telPhasePane.classList.remove("is-active");
-      telOverviewPane.classList.add("is-active");
+      phasePane.classList.remove("is-active");
+      overviewPane.classList.add("is-active");
+      document.title = `Motorsport Telemetry Platform — ${DATA.profile.name}`;
     } else {
-      renderTelemetryPhase(Number(target));
-      telOverviewPane.classList.remove("is-active");
-      telPhasePane.classList.add("is-active");
+      const p = phases.find((x) => x.n === phaseNum);
+      if (!p) return;
+      const prev = phaseNum > 1 ? phaseNum - 1 : null;
+      const next = phaseNum < phases.length ? phaseNum + 1 : null;
+      const listCls = p.state === "done" ? "phase-list is-done" : p.state === "active" ? "phase-list is-active" : "phase-list";
+      const heading = p.state === "done" ? "Completed Work" : p.state === "active" ? "Active & Remaining Work" : "Planned Deliverables";
+
+      phasePane.innerHTML = `
+        <div class="phase-page-top">
+          <button class="back-link" type="button" data-tel-phase="overview" style="margin:0;">&larr; Telemetry Overview</button>
+          <div class="phase-pager">
+            ${prev ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${prev}">&larr; Phase ${pad(prev)}</button>` : ""}
+            ${next ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${next}">Phase ${pad(next)} &rarr;</button>` : ""}
+          </div>
+        </div>
+        <article class="bento-card phase-detail-card">
+          <div class="phase-detail-header">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="kicker" style="margin:0;">iRacing Telemetry Platform &middot; Phase ${pad(p.n)} of ${phases.length}</span>
+              ${badgeHtml(p.statusLabel, p.state)}
+            </div>
+            <h2>Phase ${pad(p.n)} &mdash; ${esc(p.title)}</h2>
+            <p>${esc(p.summary)}</p>
+          </div>
+          <div class="phase-metrics-grid">
+            ${p.metrics.map(([v, k]) => `<div class="phase-metric-box"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join("")}
+          </div>
+          <div>
+            <div class="phase-section-label">${heading}</div>
+            <ul class="${listCls}">${p.items.map((it) => `<li><span>${esc(it)}</span></li>`).join("")}</ul>
+          </div>
+          <div>
+            <div class="phase-section-label">Phase Specifications</div>
+            <div class="table-scroll" tabindex="0">
+              <table class="data-table">
+                <thead><tr><th>Attribute</th><th>Value</th><th>Notes</th></tr></thead>
+                <tbody>${p.specs.map(([a, b, c]) => `<tr><td>${esc(a)}</td><td><code>${esc(b)}</code></td><td>${esc(c)}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="phase-footer-nav">
+            <div>${prev ? `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="${prev}">&larr; Phase ${pad(prev)}: ${esc(phases[prev - 1].title)}</button>` : `<button class="btn btn-glass btn-sm" type="button" data-tel-phase="overview">&larr; Back to Overview</button>`}</div>
+            <div>${next ? `<button class="btn btn-primary btn-sm" type="button" data-tel-phase="${next}">Phase ${pad(next)}: ${esc(phases[next - 1].title)} &rarr;</button>` : `<button class="btn btn-primary btn-sm" type="button" data-tel-phase="overview">Back to Overview</button>`}</div>
+          </div>
+        </article>`;
+
+      overviewPane.classList.remove("is-active");
+      phasePane.classList.add("is-active");
+      document.title = `Phase ${pad(p.n)}: ${p.title} — Telemetry Platform`;
     }
 
-    if (window.history && window.history.replaceState) {
-      if (views.length && document.getElementById("view-telemetry")?.classList.contains("is-active")) {
-        window.history.replaceState(null, "", isOverview ? "#telemetry" : `#telemetry/phase-${target}`);
-      } else if (!views.length) {
-        window.history.replaceState(null, "", isOverview ? "#overview" : `#phase-${target}`);
+    if (pushHistory && window.history && window.history.pushState) {
+      const hash = PAGE_MODE === "home"
+        ? (isOverview ? "#telemetry" : `#telemetry/phase-${phaseNum}`)
+        : (isOverview ? "#overview" : `#phase-${phaseNum}`);
+      if (window.location.hash !== hash) {
+        window.history.pushState({ view: "telemetry", phase: isOverview ? "overview" : phaseNum }, "", hash);
       }
     }
 
     const navWrap = document.getElementById("tel-phase-nav");
-    if (navWrap && !isOverview) {
+    if (navWrap && !isOverview && pushHistory) {
       navWrap.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    bindSpotlights(phasePane);
   }
 
-  if (telNavBar) {
-    phases.forEach((p) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "phase-dot" + (p.state === "done" ? " is-done" : p.state === "active" ? " is-active" : "");
-      btn.dataset.telPhase = String(p.n);
-      btn.textContent = String(p.n).padStart(2, "0");
-      btn.setAttribute("aria-label", `Open Phase ${p.n}: ${p.title}`);
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", "false");
-      telNavBar.appendChild(btn);
-    });
-  }
-
-  if (telRoadmapTbody) {
-    telRoadmapTbody.innerHTML = phases.map((p) => `
-      <tr>
-        <td class="mono" style="white-space:nowrap;">Phase ${String(p.n).padStart(2, "0")}</td>
-        <td><strong>${p.title}</strong></td>
-        <td>${statusBadgeHtml(p)}</td>
-        <td style="text-align:right;"><button class="roadmap-row-btn" type="button" data-tel-phase="${p.n}">Open &rarr;</button></td>
-      </tr>
-    `).join("");
-  }
-
-  document.addEventListener("click", (e) => {
-    const phaseBtn = e.target.closest("[data-tel-phase]");
-    if (!phaseBtn) return;
-    e.preventDefault();
-    const t = phaseBtn.dataset.telPhase;
-    openTelemetryPhase(t === "overview" ? "overview" : Number(t));
-  });
-
-  /* 5. Project Category Filters */
-  const filterBtns = Array.from(document.querySelectorAll(".filter-pill"));
-  const projectCards = Array.from(document.querySelectorAll(".project-card"));
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const filter = btn.dataset.filter;
-      filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
-      projectCards.forEach((card) => {
-        const cats = (card.dataset.categories || "").split(" ");
-        card.classList.toggle("is-hidden", !(filter === "all" || cats.includes(filter)));
-      });
-    });
-  });
-
-  /* 6. Slide-Over Case Study Drawer */
-  const cases = {
-    telemetry: {
-      eyebrow: "Flagship Platform · v0.2.0 (Phase 3 Active)",
-      title: "Motorsport Driver Telemetry & Performance Analysis Platform",
-      summary: "Python + SQL + Dash/Plotly telemetry platform for iRacing built to pinpoint lap-time loss, evaluate driving technique, and compare vehicle setups across a 15-phase roadmap.",
-      metrics: [
-        ["287", "IBT channels"],
-        ["13", "Extracted"],
-        ["22,325", "Samples"],
-        ["20 / 20", "Pytest passing"]
-      ],
-      pipeline: ["IBT Discovery", "parse_ibt() & Units", "telemetry_cleaner.py", "SQL Storage", "Lap Delta & Dynamics", "Dash / Plotly UI"],
-      overview: "Phases 1 and 2 are complete on GitHub, validating 290,225 measurements from a Toyota GR86 session at Lime Rock Park GP. Phase 3 cleaning is actively detecting duplicate/backward timestamps, irregular intervals, and non-finite gaps.",
-      tableTitle: "Reference Dataset Audit — Lime Rock Park GP · Toyota GR86",
-      tableCols: ["Metric", "Measured Value", "Notes"],
-      tableRows: [
-        ["Total measurements preserved", "290,225", "13 standardized channels × 22,325 samples at 60 Hz"],
-        ["Duplicate / backward timestamps", "9 dupes · 1 backward", "Flagged automatically by analyze_timestamp_quality()"],
-        ["Irregular intervals / gaps", "26 irregular · 16 gaps", "Detected via >10% interval tolerance and 1.5× gap threshold"],
-        ["Automated test suite", "20 / 20 passed", "Channel validation, unit conversions, IBT parser, cleaner"]
-      ],
-      viewTarget: "telemetry",
-      tddUrl: "assets/Motorsport_Telemetry_Platform_TDD.pdf",
-      repoUrl: "https://github.com/cayden-drost/motorsport-telemetry-platform"
-    },
-    fpga: {
-      eyebrow: "FPGA / Embedded · Hardware Verified",
-      title: "FPGA Motorsport Sensor Acquisition & Diagnostic Test Bench",
-      summary: "Dual-motor VHDL sensor bench on a Terasic DE2-115 (Cyclone IV E EP4CE115F29C7) featuring 2-stage metastability synchronizers, 1,120 edges/rev RPM math, nine-LED diagnostics, and a custom 115,200-baud UART + Python GUI.",
-      metrics: [
-        ["16", "VHDL RTL files"],
-        ["3,867", "LEs"],
-        ["+6.680 ns", "Setup slack"],
-        ["52 + 16", "Python & GUI tests"]
-      ],
-      pipeline: ["Dual Encoders", "2-FF Sync & Edge", "Period Counter", "RPM ALU", "9-LED + 8×7-Seg", "UART 0xA55A + Python"],
-      overview: "Built around motorsport_top.vhd on a 50 MHz clock. Implements a little-endian binary protocol with XOR checksums and 8 control commands plus ASCII debug mode, driving a Tkinter + Matplotlib live dashboard with CSV recording.",
-      tableTitle: "Verified Hardware, Timing & Software Results",
-      tableCols: ["Artifact", "Result", "Details"],
-      tableRows: [
-        ["Quartus Prime 18.1 Fitter", "3,867 LEs · 1,646 regs", "73 / 529 pins used on EP4CE115F29C7; 0 memory/PLL needed"],
-        ["TimeQuest Timing", "+6.680 ns setup slack", "Clean closure at 50 MHz across dual encoder clock domain"],
-        ["Bench & Decoder Checks", "5/5 decoder · 11/11 Phase 6", "Integrated dual-motor bench verified Dec 6, 2026"],
-        ["Python & GUI Suite", "52 unit + 16 GUI tests", "Framing, XOR validation, ACK/NACK timeout, and CSV logger"]
-      ],
-      viewTarget: "fpga",
-      repoUrl: "https://github.com/cayden-drost/fpga-motorsport-sensor-bench"
-    },
-    adaptigate: {
-      eyebrow: "Senior Design · In Progress",
-      title: "AdaptiGate Wireless Accessibility System",
-      summary: "Semi-permanent relocatable entrance platform with pressure-mat presence detection, an adjustable card reader mast, and encrypted ESP-NOW wireless door activation preserving CUA access control.",
-      metrics: [
-        ["ESP32-C3", "Dual MCU link"],
-        ["ESP-NOW", "2.4 GHz"],
-        ["CX-33PS", "Logic relay"],
-        ["$2,350.77", "Est. prototype BOM"]
-      ],
-      pipeline: ["36\" ADA Ramp + Mat", "Adjustable Reader", "ESP32-C3 TX", "ESP32-C3 RX", "Camden CX-33PS", "Existing Door Operator"],
-      overview: "Cayden owns the wireless communication subsystem and door-side electrical integration via the Camden CX-33PS relay. Authored formal Door Integration FMEA covering 8 failure modes, top RPN 320 and independent manual egress.",
-      tableTitle: "FMEA Priority Risks & Target Acceptance Criteria",
-      tableCols: ["ID / Target", "Score / Spec", "Engineering Mitigation"],
-      tableRows: [
-        ["DI-03 Doorway safety", "SEV 10 · RPN 320", "Keep operator safety independent of CX-33 pulse; >10 s hold, <0.5 s stop/reverse"],
-        ["DI-01 / DI-02 Auth & Lock", "RPN 288 · <2 s unlock", "Require valid credential permissive before actuation; preserve Wiegand/RS-485 auth"],
-        ["DI-04 Manual Egress", "SEV 10 · RPN 270", "Zero exit-release dependency; isolated activation pair on power/comms fault"],
-        ["Ramp & Hardware", "≥36\" width · ≤1:12 slope", "6061-T6 deck, supervised 4-wire pressure mat, 2× ESP32-C3 DevKits"]
-      ]
-    },
-    robotics: {
-      eyebrow: "Robotics & Controls · Completed",
-      title: "Mecanum Mobile Robot & 5-DOF Manipulator with AI Control",
-      summary: "Mecanum-wheel mobile robot and 5-DOF articulated arm featuring Fusion 360 custom linkages, Wi-Fi TCP socket control via ESP8266, STM32/Arduino C firmware, PID control, and ML path modeling.",
-      metrics: [
-        ["5-DOF", "Articulated arm"],
-        ["ESP8266", "Wi-Fi AP 8080"],
-        ["115,200", "UART baud / 10 Hz"],
-        ["Fusion 360", "CAD"]
-      ],
-      pipeline: ["Python TCP Client", "ESP8266 AP", "Harvest-Link", "STM32 / Arduino C", "PID + Servos", "10 Hz Telemetry"],
-      overview: "arm_control.py connects over TCP to the 'Mecanum_Robot' ESP8266 AP using the Harvest-Link protocol. STM_BOARD_CODE.ino parses non-blocking serial commands with overflow guarding, clamps joint angles, drives servos, and streams 10 Hz battery/current/error telemetry while MATLAB/Python handle rigid-body kinematics and ML trajectory tuning.",
-      tableTitle: "Hardware, Firmware & Modeling Stack",
-      tableCols: ["Layer", "Implementation", "Capabilities"],
-      tableRows: [
-        ["Host & Wireless", "arm_control.py · ESP8266 TCP", "Non-blocking socket telemetry + Harvest-Link command framing"],
-        ["Embedded Firmware", "STM_BOARD_CODE.ino", "Overflow-safe line parser, clampAngle(), 100 ms catch-up telemetry loop"],
-        ["Mechanical CAD", "Fusion 360", "Custom gripper, wrist, arm links, and base plate geometries"],
-        ["Controls & ML", "MATLAB & Python", "PID feedback loops, rigid-body transforms, supervised/unsupervised ML"]
-      ],
-      repoUrl: "https://github.com/cayden-drost/robotic-system-ai-control"
-    },
-    microcontroller: {
-      eyebrow: "Embedded Coursework · Completed",
-      title: "PIC Microcontroller Interfacing",
-      summary: "Register-level embedded C and Assembly labs on Microchip PIC microcontrollers covering dual-channel ADC capture, HD44780 LCD drivers, active-low debounced state toggles, and threshold alerts.",
-      metrics: [
-        ["PIC MCU", "Curiosity Board"],
-        ["C + ASM", "MPLAB X / MCC"],
-        ["2-Ch ADC", "POT + LDR"],
-        ["Jan–Apr", "2026"]
-      ],
-      pipeline: ["POT & LDR Sensors", "MCC ADC_ChannelSelect", "C / ASM Logic", "4-Bit LEDs & LCD", "RA2 Beeper Alert"],
-      overview: "Across Drost_Lab_3.X, Drost_Lab_4_Real.X, and FinalProblem.X, implemented alternating ADC conversion for potentiometer and photoresistor inputs, custom LCD initialization/addressing, hysteresis-based dark transitions, and responsive smart_delay() polling.",
-      tableTitle: "Verified Lab Implementations",
-      tableCols: ["Project", "Key Features", "Peripherals Used"],
-      tableRows: [
-        ["Drost_Lab_4_Real.X", "Alternating POT/LDR ADC + HD44780 LCD + dark hysteresis", "ADC, RA2 Beeper, 4-bit LEDs, 2×16 LCD"],
-        ["FinalProblem.X", "Debounced S1 toggle + interruptible smart_delay() alarm cycles", "Active-low S1, D4–D7 LEDs, Beeper"],
-        ["Drost_Lab_3.X / ASM", "Low-level register timing, lookup tables, peripheral I/O", "PIC C & MPASM/XC8 Assembly"]
-      ],
-      repoUrl: "https://github.com/cayden-drost/pic-microcontroller-interfacing"
-    },
-    rf_comms: {
-      eyebrow: "Communications Systems · Completed",
-      title: "AM vs. FM Modulation Performance Analysis",
-      summary: "End-to-end MATLAB/Simulink R2025b simulation benchmarking Amplitude Modulation and Frequency Modulation across 10 quantitative RF/noise metrics and 30 dB SNR waveforms.",
-      metrics: [
-        ["R2025b", "MATLAB / Simulink"],
-        ["10", "Metrics plotted"],
-        ["2,000", "Bits / SNR point"],
-        ["30 dB", "Waveform / FFT"]
-      ],
-      pipeline: ["Baseband & Binary Msg", "AM / FM Simulink Models", "AWGN Channel Sweep", "CSV Metric Tables", "plot_comparison_metrics.m", "10 High-Res Figures"],
-      overview: "Evaluated BER, bit-error counts, output SNDR, message MSE, 99% occupied bandwidth for both analog and binary messages, bandwidth efficiency, normalized transmit-envelope power, and PAPR.",
-      tableTitle: "Simulated Comparison Metrics",
-      tableCols: ["Category", "Measured Metrics", "Engineering Focus"],
-      tableRows: [
-        ["Error & Noise Fidelity", "BER, Output SNDR, Output Noise SNR, MSE", "Noise immunity vs. SNR threshold behavior"],
-        ["Spectral Efficiency", "Analog 99% OBW, Binary 99% OBW, Bandwidth Efficiency", "Carson's rule bandwidth tradeoff vs. AM"],
-        ["RF Power Envelope", "Normalized Transmit Power, Peak-to-Average Power Ratio", "Constant-envelope FM amplifier efficiency"]
-      ],
-      repoUrl: "https://github.com/cayden-drost/ee413-am-fm-modulation-analysis"
-    },
-    arduino_tft: {
-      eyebrow: "Embedded UI · In Development",
-      title: "Arduino Touchscreen Interface",
-      summary: "Standalone modular touchscreen UI built for Arduino Nano driving an ILI9341 TFT display and XPT2046 resistive touch controller over a shared SPI bus with 7 menu sections and persistent EEPROM state.",
-      metrics: [
-        ["Arduino Nano", "Target MCU"],
-        ["ILI9341", "SPI TFT display"],
-        ["XPT2046", "Touch controller"],
-        ["EEPROM", "PROGMEM + state"]
-      ],
-      pipeline: ["XPT2046 Touch Input", "Navigation State Machine", "PROGMEM Assets", "EEPROM Persistence", "ILI9341 SPI Render"],
-      overview: "Built to deliver reliable menu navigation and persistent configuration state within strict Arduino Nano SRAM/flash constraints using PROGMEM lookup storage and EEPROM writes.",
-      tableTitle: "Embedded Architecture & Status",
-      tableCols: ["Subsystem", "Implementation", "Status"],
-      tableRows: [
-        ["Display & Touch Bus", "ILI9341 TFT + XPT2046 over hardware SPI", "Modular screen & touch routines compiled"],
-        ["Memory & State", "PROGMEM static assets + EEPROM state retention", "Compiled cleanly on Arduino toolchain"],
-        ["Next Verification Step", "Physical display wiring & touch calibration check", "Record measured SRAM/flash footprint"]
-      ]
-    },
-    oil_pressure: {
-      eyebrow: "ENGR 494 Directed Study · Spring 2027",
-      title: "Fundamental Electronic Circuits for Motorsport Oil-Pressure Monitoring",
-      summary: "Faculty-supervised ENGR 494/321 directed study with Dr. Charles C. Nguyen analyzing four discrete semiconductor and op-amp circuits in LTspice for a simulated oil-pressure warning indicator.",
-      metrics: [
-        ["ENGR 494", "Spring 2027 Study"],
-        ["4 Circuits", "Diode/BJT/FET/OpAmp"],
-        ["LTspice", "vs. Hand Calcs"],
-        ["15 Weeks", "ABET Evidence Index"]
-      ],
-      pipeline: ["Simulated Pressure V_in", "Diode Limiter", "Non-Inverting Op-Amp", "BJT / MOSFET Switch", "Dashboard Warning LED"],
-      overview: "Applies core ENGR 321 device physics — PN junctions, BJT DC biasing, MOSFET switching, and ideal op-amp gain — to a motorsport oil-pressure monitoring indicator, comparing hand analysis directly with LTspice simulations.",
-      tableTitle: "Four Proposed Circuits & Deliverables",
-      tableCols: ["Circuit", "ENGR 321 Principle", "Motorsport Application"],
-      tableRows: [
-        ["Diode Limiter", "Forward/reverse bias & clamping", "Input protection on simulated sensor line"],
-        ["BJT Switch", "DC biasing & saturation/cutoff", "Driving low-oil-pressure LED warning indicator"],
-        ["N-MOSFET Switch", "FET operating regions & RDS(on)", "Switching a resistive / dashboard indicator load"],
-        ["Non-Inverting Op-Amp", "Ideal op-amp negative feedback", "Amplifying low-voltage sensor signal before thresholding"]
-      ]
+  function switchView(viewName, scrollTargetId = null, telPhase = null, pushHistory = true) {
+    const views = Array.from(document.querySelectorAll(".view-pane"));
+    if (!views.length) {
+      if (viewName === "telemetry" && telPhase !== null) openTelemetryPhase(telPhase, pushHistory);
+      return;
     }
-  };
+    const targetPane = document.getElementById(`view-${viewName}`);
+    if (!targetPane) return;
 
+    views.forEach((v) => v.classList.toggle("is-active", v === targetPane));
+    document.querySelectorAll(".nav-desktop [data-switch-view]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.switchView === viewName && !b.dataset.scrollTo);
+    });
+
+    if (viewName === "telemetry") {
+      openTelemetryPhase(telPhase ?? "overview", false);
+    } else if (viewName === "fpga") {
+      document.title = `FPGA Motorsport Sensor Bench — ${DATA?.profile?.name || "Cayden Drost"}`;
+    } else {
+      document.title = BASE_TITLE;
+    }
+
+    if (pushHistory && window.history && window.history.pushState) {
+      let hash = "#top";
+      if (viewName === "telemetry") hash = telPhase && telPhase !== "overview" ? `#telemetry/phase-${telPhase}` : "#telemetry";
+      else if (viewName === "fpga") hash = "#fpga";
+      else if (scrollTargetId) hash = `#${scrollTargetId}`;
+      if (window.location.hash !== hash) {
+        window.history.pushState({ view: viewName, scrollTo: scrollTargetId, phase: telPhase }, "", hash);
+      }
+    }
+
+    if (scrollTargetId) {
+      const el = document.getElementById(scrollTargetId);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 30);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function applyHashRoute() {
+    if (!DATA) return;
+    const h = (window.location.hash || "").toLowerCase();
+    if (PAGE_MODE === "home") {
+      if (h === "#fpga") switchView("fpga", null, null, false);
+      else if (h === "#telemetry") switchView("telemetry", null, "overview", false);
+      else if (h.startsWith("#telemetry/phase-")) {
+        const n = parseInt(h.replace("#telemetry/phase-", ""), 10);
+        if (n >= 1 && n <= DATA.telemetry.phases.length) switchView("telemetry", null, n, false);
+      } else if (["#projects", "#experience", "#about", "#contact"].includes(h)) {
+        switchView("home", h.slice(1), null, false);
+      } else {
+        switchView("home", null, null, false);
+      }
+    } else if (PAGE_MODE === "telemetry") {
+      if (h.startsWith("#phase-")) {
+        const n = parseInt(h.replace("#phase-", ""), 10);
+        if (n >= 1 && n <= DATA.telemetry.phases.length) openTelemetryPhase(n, false);
+      } else {
+        openTelemetryPhase("overview", false);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Accessible Modal Drawer with Focus Trap
+     ------------------------------------------------------------------------ */
   const drawer = document.getElementById("case-drawer");
   const backdrop = document.getElementById("drawer-backdrop");
   const drawerBody = document.getElementById("drawer-body");
   const drawerEyebrow = document.getElementById("drawer-eyebrow");
   const drawerClose = document.getElementById("drawer-close");
-  let lastTrigger = null;
 
   function openCase(id, triggerEl) {
-    const c = cases[id];
-    if (!c || !drawer) return;
+    const p = DATA?.projects.find((x) => x.id === id);
+    if (!p || !drawer) return;
+    const c = p.caseStudy;
     lastTrigger = triggerEl || document.activeElement;
     drawerEyebrow.textContent = c.eyebrow;
 
-    const fullBtn = c.viewTarget
-      ? `<button class="btn btn-primary btn-sm" type="button" data-drawer-view="${c.viewTarget}" style="width:fit-content;">Open full project view &rarr;</button>`
+    const fullBtn = p.viewTarget
+      ? `<button class="btn btn-primary btn-sm" type="button" data-drawer-view="${esc(p.viewTarget)}">Open full project view &rarr;</button>`
       : "";
-    const tddBtn = c.tddUrl
-      ? `<a class="btn btn-glass btn-sm" href="${c.tddUrl}" target="_blank" rel="noopener" style="width:fit-content;">Technical Design Doc (TDD) &nearr;</a>`
+    const repoBtn = p.repoUrl
+      ? `<a class="btn btn-glass btn-sm" href="${esc(p.repoUrl)}" target="_blank" rel="noopener">GitHub Repo &nearr;</a>`
       : "";
-    const repoBtn = c.repoUrl
-      ? `<a class="btn btn-glass btn-sm" href="${c.repoUrl}" target="_blank" rel="noopener" style="width:fit-content;">GitHub Repo &nearr;</a>`
+    const docBtn = p.docUrl
+      ? `<a class="btn btn-glass btn-sm" href="${esc(p.docUrl)}" target="_blank" rel="noopener">${esc(p.docLabel || "Docs")} &nearr;</a>`
       : "";
-    const actionRow = (fullBtn || tddBtn || repoBtn)
-      ? `<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">${fullBtn}${repoBtn}${tddBtn}</div>`
+    const actionRow = (fullBtn || repoBtn || docBtn)
+      ? `<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">${fullBtn}${repoBtn}${docBtn}</div>`
       : "";
 
     drawerBody.innerHTML = `
       <div>
-        <h2 id="drawer-title" style="font-size:26px;">${c.title}</h2>
-        <p style="margin-top:10px; color:var(--ink-2);">${c.summary}</p>
+        <h2 id="drawer-title" style="font-size:26px;">${esc(p.title)}</h2>
+        <p style="margin-top:10px; color:var(--ink-2);">${esc(c.summary)}</p>
+        <div class="tags" style="margin-top:12px;">
+          <span>${esc(p.evidenceType)}</span>
+          <span>${esc(p.contribution)}</span>
+        </div>
         ${actionRow}
       </div>
       <div class="drawer-metrics">
-        ${c.metrics.map(([v, k]) => `<div class="drawer-metric"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("")}
+        ${c.metrics.map(([v, k]) => `<div class="drawer-metric"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join("")}
       </div>
       <div>
         <h3 style="font-size:17px; margin-bottom:10px;">System Architecture</h3>
-        <div class="pipeline">
-          ${c.pipeline.map((n, i) => `<span class="pipe-node">${n}</span>${i < c.pipeline.length - 1 ? '<span class="pipe-arrow">&rarr;</span>' : ""}`).join("")}
-        </div>
-        <p style="margin-top:12px; color:var(--muted); font-size:15px;">${c.overview}</p>
+        <div class="pipeline">${c.pipeline.map((n, i) => `<span class="pipe-node">${esc(n)}</span>${i < c.pipeline.length - 1 ? '<span class="pipe-arrow" aria-hidden="true">&rarr;</span>' : ""}`).join("")}</div>
+        <p style="margin-top:12px; color:var(--muted); font-size:15px;">${esc(c.overview)}</p>
       </div>
       <div>
-        <h3 style="font-size:17px; margin-bottom:10px;">${c.tableTitle}</h3>
-        <div class="table-scroll">
+        <h3 style="font-size:17px; margin-bottom:10px;">${esc(c.tableTitle)}</h3>
+        <div class="table-scroll" tabindex="0">
           <table class="data-table">
-            <thead><tr>${c.tableCols.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
-            <tbody>${c.tableRows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+            <thead><tr>${c.tableCols.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+            <tbody>${c.tableRows.map((r) => `<tr>${r.map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
           </table>
         </div>
-      </div>
-    `;
+      </div>`;
 
     const jumpBtn = drawerBody.querySelector("[data-drawer-view]");
     if (jumpBtn) {
@@ -881,7 +732,7 @@
   }
 
   function closeCase() {
-    if (!drawer) return;
+    if (!drawer || !drawer.classList.contains("is-open")) return;
     drawer.classList.remove("is-open");
     backdrop.classList.remove("is-open");
     drawer.setAttribute("aria-hidden", "true");
@@ -889,28 +740,77 @@
     if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
   }
 
-  document.querySelectorAll("[data-open-case]").forEach((btn) => {
-    btn.addEventListener("click", () => openCase(btn.dataset.openCase, btn));
-  });
   if (drawerClose) drawerClose.addEventListener("click", closeCase);
   if (backdrop) backdrop.addEventListener("click", closeCase);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) closeCase();
+    if (!drawer || !drawer.classList.contains("is-open")) return;
+    if (e.key === "Escape") { closeCase(); return; }
+    if (e.key === "Tab") {
+      const focusable = drawer.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]');
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 
-  /* 7. Copy Email & Contact Form */
-  document.querySelectorAll("[data-copy-email]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const email = btn.dataset.copyEmail;
-      try {
-        await navigator.clipboard.writeText(email);
-        showToast(`Copied ${email}`);
-      } catch {
+  /* Delegated Events */
+  document.addEventListener("click", (e) => {
+    const viewBtn = e.target.closest("[data-switch-view]");
+    if (viewBtn) {
+      e.preventDefault();
+      const rawPhase = viewBtn.dataset.phase;
+      const phase = rawPhase !== undefined ? (rawPhase === "overview" ? "overview" : Number(rawPhase)) : null;
+      switchView(viewBtn.dataset.switchView, viewBtn.dataset.scrollTo || null, phase, true);
+      closeMobileNav();
+      return;
+    }
+
+    const phaseBtn = e.target.closest("[data-tel-phase]");
+    if (phaseBtn) {
+      e.preventDefault();
+      const t = phaseBtn.dataset.telPhase;
+      openTelemetryPhase(t === "overview" ? "overview" : Number(t), true);
+      return;
+    }
+
+    const caseBtn = e.target.closest("[data-open-case]");
+    if (caseBtn) {
+      openCase(caseBtn.dataset.openCase, caseBtn);
+      return;
+    }
+
+    const filterBtn = e.target.closest(".filter-pill");
+    if (filterBtn) {
+      const filter = filterBtn.dataset.filter;
+      document.querySelectorAll(".filter-pill").forEach((b) => {
+        const active = b === filterBtn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      document.querySelectorAll(".project-card").forEach((card) => {
+        const cats = (card.dataset.categories || "").split(" ");
+        card.classList.toggle("is-hidden", !(filter === "all" || cats.includes(filter)));
+      });
+      return;
+    }
+
+    const copyBtn = e.target.closest("[data-copy-email]");
+    if (copyBtn) {
+      const email = copyBtn.dataset.copyEmail;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(email).then(() => showToast(`Copied ${email}`)).catch(() => showToast(email));
+      } else {
         showToast(email);
       }
-    });
+    }
   });
 
+  window.addEventListener("popstate", applyHashRoute);
+  window.addEventListener("hashchange", applyHashRoute);
+
+  /* Honest mailto Contact Form */
   const form = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
   if (form && formStatus) {
@@ -921,36 +821,57 @@
       const msg = form.message.value.trim();
       if (!name || !email || !email.includes("@") || !msg) {
         formStatus.style.color = "#f87171";
-        formStatus.textContent = "Please fill in your name, a valid email, and a message.";
+        formStatus.textContent = "Please fill in your name, a valid email address, and a message.";
         return;
       }
       const subject = encodeURIComponent(form.topic.value.trim() || `Portfolio Inquiry from ${name}`);
       const body = encodeURIComponent(`From: ${name} (${email})\n\n${msg}`);
       formStatus.style.color = "#34d399";
-      formStatus.textContent = "Opening your mail client to send to caydendrost@gmail.com...";
-      showToast("Prepared email to caydendrost@gmail.com");
+      formStatus.textContent = "Opening your default email app addressed to caydendrost@gmail.com.";
+      showToast("Draft opened in your email app");
       window.location.href = `mailto:caydendrost@gmail.com?subject=${subject}&body=${body}`;
     });
   }
 
-  /* 8. URL Hash Deep-Linking on Load */
-  function applyHashRoute() {
-    const h = (window.location.hash || "").toLowerCase();
-    if (!h || h === "#top" || h === "#home") return;
-    if (views.length) {
-      if (h === "#fpga") {
-        switchView("fpga");
-      } else if (h === "#telemetry") {
-        switchView("telemetry", null, "overview");
-      } else if (h.startsWith("#telemetry/phase-")) {
-        const n = parseInt(h.replace("#telemetry/phase-", ""), 10);
-        if (n >= 1 && n <= phases.length) switchView("telemetry", null, n);
+  /* Fetch single source of truth */
+  fetch("data/portfolio.json")
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then((data) => {
+      DATA = data;
+
+      const grid = document.getElementById("projects-grid");
+      if (grid) renderProjectCards(grid, data.projects, data.telemetry);
+
+      const telMount = document.getElementById("telemetry-mount");
+      if (telMount) renderTelemetryView(telMount, data);
+
+      const fpgaMount = document.getElementById("fpga-mount");
+      if (fpgaMount) renderFpgaView(fpgaMount, data);
+
+      const interestsMount = document.getElementById("interests-mount");
+      if (interestsMount) {
+        interestsMount.innerHTML = `
+          <div>
+            <div class="interests-label">Primary Career Interests</div>
+            <div class="tags is-primary">${data.profile.primaryInterests.map((i) => `<span>${esc(i)}</span>`).join("")}</div>
+          </div>
+          <div>
+            <div class="interests-label is-secondary">Additional Interests</div>
+            <div class="tags">${data.profile.additionalInterests.map((i) => `<span>${esc(i)}</span>`).join("")}</div>
+          </div>`;
       }
-    } else if (h.startsWith("#phase-")) {
-      const n = parseInt(h.replace("#phase-", ""), 10);
-      if (n >= 1 && n <= phases.length) openTelemetryPhase(n);
-    }
-  }
-  applyHashRoute();
-  window.addEventListener("hashchange", applyHashRoute);
+
+      bindSpotlights();
+      bindReveals();
+      applyHashRoute();
+    })
+    .catch((err) => {
+      const target = document.getElementById("projects-grid") || document.getElementById("telemetry-mount") || document.getElementById("fpga-mount");
+      if (target) {
+        target.innerHTML = `<div class="load-error">Could not load <code>data/portfolio.json</code> (${esc(err.message)}). Serve locally with <code>python -m http.server</code> or view live at <a href="https://cayden-drost.github.io/">cayden-drost.github.io</a>.</div>`;
+      }
+    });
 })();

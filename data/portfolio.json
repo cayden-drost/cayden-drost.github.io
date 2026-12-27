@@ -1,0 +1,782 @@
+{
+  "meta": {
+    "siteUrl": "https://cayden-drost.github.io/",
+    "lastUpdated": "2026-12-26"
+  },
+  "profile": {
+    "name": "Cayden Drost",
+    "headline": "Electrical & Computer Engineering",
+    "tagline": "From FPGA & PCB hardware to motorsport telemetry.",
+    "summary": "Electrical and Computer Engineering student graduating May 2027 who builds, simulates, and physically tests real-time hardware and telemetry systems — combining hands-on PCB and FPGA verification with Python data pipelines for motorsport and test engineering.",
+    "location": "West Haven, CT & Washington, DC",
+    "emailPersonal": "caydendrost@gmail.com",
+    "emailSchool": "drost@cua.edu",
+    "github": "https://github.com/cayden-drost",
+    "linkedin": "https://www.linkedin.com/in/cayden-drost-748622291",
+    "resumeUrl": "assets/Cayden_Drost_Resume.pdf",
+    "education": {
+      "school": "The Catholic University of America",
+      "degree": "B.S. Electrical & Computer Engineering",
+      "concentration": "Electrical Engineering",
+      "graduation": "May 2027"
+    },
+    "heroStats": [
+      { "value": "290,225", "label": "iRacing measurements parsed" },
+      { "value": "+6.68 ns", "label": "Slow-corner FPGA setup slack" },
+      { "value": "20 + 52", "label": "Telemetry & FPGA Python tests" }
+    ],
+    "primaryInterests": [
+      "Motorsport Race Engineering",
+      "Performance Engineering",
+      "Race Strategy",
+      "Telemetry & Data Engineering",
+      "Motorsport Electronics"
+    ],
+    "additionalInterests": [
+      "MEP Electrical Design",
+      "FPGA & Embedded Systems",
+      "PCB Design",
+      "Hardware Test Engineering",
+      "Sports Data Engineering"
+    ],
+    "experience": {
+      "role": "Test Engineer Intern",
+      "company": "ASSA ABLOY",
+      "location": "New Haven, CT",
+      "dates": "June – August 2026",
+      "badge": "Hardware & Automated Test",
+      "summary": "Owned end-to-end SPDT relay PCB design in Altium Designer, custom footprint creation from datasheets, DigiKey sourcing, electrical harness wiring, and automated test fixture troubleshooting.",
+      "tags": ["Altium Designer", "SPDT Relay PCB", "DigiKey BOM", "Harnesses", "Oscilloscopes"],
+      "highlights": [
+        {
+          "title": "SPDT Relay PCB Design & Assembly",
+          "body": "Designed and assembled a custom SPDT relay PCB in Altium Designer — owning schematic capture, datasheet-derived custom footprints, board layout and routing, DigiKey sourcing, and physical assembly."
+        },
+        {
+          "title": "Automated Test Fixtures & Harnesses",
+          "body": "Assembled and wired electrical harnesses and PCB-based test fixtures to support reliable, repeatable interconnections in automated test operations."
+        },
+        {
+          "title": "Fixture Deployment & Troubleshooting",
+          "body": "Deployed and troubleshot production test fixtures, applying methodical fault isolation from schematic sheets straight to bench hardware."
+        }
+      ]
+    },
+    "about": [
+      "I’m pursuing a Bachelor of Electrical and Computer Engineering with a concentration in Electrical Engineering at The Catholic University of America, graduating May 2027.",
+      "As an NCAA Division III Track & Field varsity hurdler balancing 10–20+ weekly training hours with a full engineering courseload, I bring consistent, metric-driven iteration to hardware labs, test benches, and motorsport data engineering.",
+      "My work spans digital hardware, PCB layout, embedded firmware, and Python telemetry analysis. I use AI tools such as ChatGPT to accelerate prototyping and debugging — reviewing, simulating, and testing every result before keeping it, and disclosing AI assistance clearly inside project documentation."
+    ],
+    "toolkit": [
+      {
+        "group": "Digital & Embedded",
+        "items": ["VHDL", "Quartus Prime", "ModelSim", "C / C++", "PIC Assembly", "MPLAB X", "ESP32-C3 / ESP-NOW", "STM32 / Arduino"]
+      },
+      {
+        "group": "Hardware & Test",
+        "items": ["Altium Designer", "PCB Layout", "LTspice", "Oscilloscopes", "Multimeters", "Function Generators", "Soldering", "Rotary Encoders"]
+      },
+      {
+        "group": "Software & Analysis",
+        "items": ["Python", "PyIRSDK", "Pandas / NumPy", "Pytest", "MATLAB / Simulink", "SolidWorks", "Fusion 360", "AutoCAD"]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "telemetry",
+      "flagship": true,
+      "categories": ["motorsport"],
+      "badge": "In Progress · Phase 3 Active",
+      "badgeStyle": "amber",
+      "date": "Dec 2026 – Present",
+      "title": "Motorsport Driver Telemetry & Performance Analysis Platform",
+      "shortDesc": "Python iRacing telemetry pipeline with Phases 1 and 2 complete (290,225 measurements preserved across 22,325 samples) and Phase 3 data cleaning actively in development with 20/20 pytest tests passing. SQL storage, Dash/Plotly UI, and performance analysis modules are planned.",
+      "tags": ["iRacing .IBT", "Python", "PyIRSDK", "Pandas / NumPy", "20/20 Pytest", "SQL (Planned)"],
+      "evidenceType": "Real Dataset Verified + In Progress",
+      "contribution": "Individual project",
+      "repoUrl": "https://github.com/cayden-drost/motorsport-telemetry-platform",
+      "docUrl": "assets/Motorsport_Telemetry_Platform_TDD.pdf",
+      "docLabel": "Technical Design Doc (TDD)",
+      "viewTarget": "telemetry",
+      "caseStudy": {
+        "eyebrow": "Flagship Software Platform · In Progress",
+        "summary": "Evidence-based Python platform built exclusively for iRacing .ibt recordings. Acquisition, parsing, unit normalization, and Phase 3 cleaning/discontinuity detection are implemented; SQL storage, Dash/Plotly UI, and lap/dynamics analysis remain planned.",
+        "metrics": [
+          ["287", "IBT channels discovered"],
+          ["13", "Extracted core channels"],
+          ["22,325", "Samples at 60 Hz"],
+          ["20 / 20", "Pytest tests passing"]
+        ],
+        "pipeline": ["iRacing .IBT", "parse_ibt() & SI Units", "TelemetryRecording", "Data Cleaning (Active)", "SQL Storage (Planned)", "Dash/Plotly UI (Planned)"],
+        "overview": "Verified against a real Toyota GR86 session at Lime Rock Park GP (2,336 m). Preserves all 290,225 measurement cells while automatically flagging 9 duplicate timestamps, 1 backward timestamp, 26 irregular intervals, and 16 potential gaps.",
+        "tableTitle": "Reference Dataset Audit — Toyota GR86 · Lime Rock Park GP",
+        "tableCols": ["Metric", "Measured Value", "Status / Notes"],
+        "tableRows": [
+          ["Total measurements", "290,225", "Verified: 13 channels × 22,325 samples at 60 Hz"],
+          ["Timestamp anomalies", "9 duplicate · 1 backward", "Flagged by analyze_timestamp_quality()"],
+          ["Intervals & gaps", "26 irregular · 16 potential gaps", "Flagged via >10% interval tolerance & 1.5× gap factor"],
+          ["Automated tests", "20 / 20 passed", "Acquisition, units, parser & Phase 3 cleaning"]
+        ]
+      }
+    },
+    {
+      "id": "fpga",
+      "categories": ["fpga", "motorsport", "embedded"],
+      "badge": "Completed · Hardware Verified",
+      "badgeStyle": "emerald",
+      "date": "Nov – Dec 2026",
+      "title": "FPGA Motorsport Sensor Bench",
+      "shortDesc": "Dual-motor VHDL acquisition and diagnostic bench on a Terasic DE2-115 (Cyclone IV E) with two-stage synchronizers, 250 ms timeout detection, 9 diagnostic LEDs, bidirectional 115,200-baud UART, and a live Python dashboard.",
+      "tags": ["16 VHDL files", "+6.68 ns slack", "52 Python tests"],
+      "previewTag": "DE2-115 · Cyclone IV E",
+      "previewLeft": "UART 115.2k",
+      "previewRight": "3,867 LEs (3%)",
+      "previewSvg": "fpga",
+      "evidenceType": "Physically Verified + ModelSim",
+      "contribution": "Core VHDL individual; UART/Python GUI collaborative with disclosed AI assistance",
+      "repoUrl": "https://github.com/cayden-drost/fpga-motorsport-sensor-bench",
+      "viewTarget": "fpga",
+      "caseStudy": {
+        "eyebrow": "FPGA / Embedded · Hardware Verified",
+        "summary": "Dual-motor VHDL sensor bench on a Terasic DE2-115 (Cyclone IV E) using two-stage flip-flop synchronizers to reduce the probability of metastability propagating downstream, 250 ms missing-pulse timeout detection, nine-LED diagnostics, and bidirectional 115,200-baud UART with a Tkinter/Matplotlib dashboard.",
+        "metrics": [
+          ["16", "VHDL RTL files"],
+          ["3,867", "Logic elements (3.38%)"],
+          ["+6.680 ns", "Slow-corner setup slack"],
+          ["52 / 52", "Python tests passing"]
+        ],
+        "pipeline": ["Dual Encoders", "2-FF Sync & Edge", "Period Counter", "RPM ALU", "9-LED & 7-Seg", "UART + Python GUI"],
+        "overview": "Core encoder, period, RPM, display, and diagnostic logic authored by Cayden Drost; UART framing and Python GUI built with disclosed AI assistance and verified via automated tests plus hardware bench checks.",
+        "tableTitle": "Verified Hardware, Timing & Software Evidence",
+        "tableCols": ["Verification Item", "Result", "Evidence Type"],
+        "tableRows": [
+          ["Quartus Prime 18.1 Fitter", "3,867 LEs (3%) · 1,646 regs · 73 pins", "Compiled build report"],
+          ["TimeQuest (clk_50MHz)", "+6.680 ns setup · +0.400 ns hold (Slow 85°C)", "Static timing analyzer"],
+          ["Hardware Bench Checks", "5/5 decoder · 11/11 Phase 6 checks", "Physically verified on DE2-115"],
+          ["Python Test Suite", "17 protocol + 19 decoder + 16 GUI = 52 passed", "Automated & simulated-FPGA tests"]
+        ]
+      }
+    },
+    {
+      "id": "adaptigate",
+      "categories": ["embedded", "systems"],
+      "badge": "In Progress · Team Design",
+      "badgeStyle": "amber",
+      "date": "Sep 2026 – Present",
+      "title": "AdaptiGate Accessibility System",
+      "shortDesc": "Senior design relocatable entrance platform (36\" ADA ramp, pressure mat) where I own encrypted ESP32-C3 ESP-NOW wireless comms, Camden CX-33PS door integration design, and preliminary Door Integration FMEA. Hardware build is planned for Spring 2027.",
+      "tags": ["ESP32-C3", "ESP-NOW", "Camden CX-33PS", "FMEA"],
+      "previewTag": "Senior Design",
+      "previewLeft": "ESP32-C3 · ESP-NOW",
+      "previewRight": "FMEA RPN 320",
+      "previewSvg": "adaptigate",
+      "evidenceType": "Design & FMEA Complete · Hardware Planned",
+      "contribution": "Team project (4 students); Cayden owns wireless comms & door-side electrical design",
+      "caseStudy": {
+        "eyebrow": "Senior Design · In Progress (Interim Design Complete)",
+        "summary": "Semi-permanent relocatable campus entrance platform with pressure-mat presence detection, an adjustable card reader mast, and encrypted ESP-NOW wireless door activation designed to preserve existing university access control.",
+        "metrics": [
+          ["ESP32-C3", "Dual MCU link"],
+          ["ESP-NOW", "2.4 GHz wireless"],
+          ["CX-33PS", "Logic relay"],
+          ["Spring 2027", "Build & test phase"]
+        ],
+        "pipeline": ["ADA Ramp & Mat", "Adjustable Reader", "ESP32-C3 TX", "ESP32-C3 RX", "Camden CX-33PS", "Existing Door Operator"],
+        "overview": "Interim Design Report completed December 2026 with Wail Alremaih, Delayni Bland, Cayden Drost, and Jack Roque. Cayden led wireless protocol selection, preliminary door-side electrical integration, and preliminary Door Integration FMEA (8 failure modes; AI assisted with research and FMEA drafting). No physical door testing has been completed yet.",
+        "tableTitle": "Preliminary FMEA Priority Risks & Target Criteria",
+        "tableCols": ["ID / Subsystem", "Initial Score / Target", "Planned Mitigation"],
+        "tableRows": [
+          ["DI-03 Doorway safety", "SEV 10 · RPN 320", "Keep operator safety independent of CX-33 pulse; >10 s hold, <0.5 s stop/reverse"],
+          ["DI-01 / DI-02 Auth & lock", "RPN 288 · <2 s unlock", "Require authorized credential permissive before actuation"],
+          ["DI-04 Manual egress", "SEV 10 · RPN 270", "Preserve independent manual exit path during power/comms faults"],
+          ["Platform geometry", "≥36\" width · ≤1:12 slope", "6061-T6 deck, supervised 4-wire pressure mat, prototype budget $2,350.77"]
+        ]
+      }
+    },
+    {
+      "id": "robotics",
+      "categories": ["embedded", "systems"],
+      "badge": "Completed",
+      "badgeStyle": "emerald",
+      "date": "Mar – Apr 2026",
+      "title": "Robotic System with AI Control",
+      "shortDesc": "Mecanum mobile robot and 5-DOF articulated arm combining custom Fusion 360 linkages, ESP8266 Wi-Fi TCP control, non-blocking STM32/Arduino servo firmware, PID feedback concepts, and MATLAB/Python motion modeling.",
+      "tags": ["STM32 / Arduino", "ESP8266 TCP", "PID & ML", "Fusion 360"],
+      "previewTag": "Mecanum + 5-DOF Arm",
+      "previewLeft": "Wi-Fi TCP Socket",
+      "previewRight": "Harvest-Link",
+      "previewSvg": "robotics",
+      "evidenceType": "Code & CAD Archived",
+      "contribution": "Completed project",
+      "repoUrl": "https://github.com/cayden-drost/robotic-system-ai-control",
+      "caseStudy": {
+        "eyebrow": "Robotics & Controls · Completed",
+        "summary": "Mobile robot and 5-DOF articulated manipulator linking a Python TCP client over an ESP8266 access point to non-blocking STM32/Arduino C servo firmware, paired with motion modeling and rigid-body transforms in MATLAB and Python.",
+        "metrics": [
+          ["5-DOF", "Articulated arm"],
+          ["ESP8266", "Wi-Fi TCP AP"],
+          ["115,200", "Serial baud"],
+          ["Fusion 360", "Custom linkages"]
+        ],
+        "pipeline": ["Python TCP Client", "ESP8266 AP", "Harvest-Link Cmds", "STM32 / Arduino C", "Servo Control", "10 Hz Telemetry"],
+        "overview": "Host client connects over TCP using the Harvest-Link command format. Embedded firmware parses lines non-blockingly with RX overflow protection, clamps joint angles safely, drives three arm servos, and transmits periodic telemetry (currently emitting prototype placeholder battery/current values in the archived sketch).",
+        "tableTitle": "Hardware, Firmware & Modeling Stack",
+        "tableCols": ["Layer", "Implementation", "Details"],
+        "tableRows": [
+          ["Host & Wireless", "Python TCP · ESP8266 AP", "Non-blocking socket telemetry & joint command framing"],
+          ["Embedded Firmware", "Arduino C / STM32", "Overflow-safe line parser, angle clamping, 100 ms loop"],
+          ["Mechanical CAD", "Fusion 360", "Custom gripper, wrist, arm linkages, and base plate"],
+          ["Controls & Modeling", "MATLAB & Python", "Rigid-body transforms, PID loops, ML path-learning exploration"]
+        ]
+      }
+    },
+    {
+      "id": "microcontroller",
+      "categories": ["embedded"],
+      "badge": "Completed · Coursework",
+      "badgeStyle": "emerald",
+      "date": "Jan – Apr 2026",
+      "title": "Embedded PIC Interfacing",
+      "shortDesc": "Microchip PIC embedded C and Assembly labs on the Curiosity Board covering alternating potentiometer and photoresistor ADC capture, HD44780 LCD drivers, hysteresis alerts, and debounced switch timing.",
+      "tags": ["PIC C / ASM", "MPLAB X", "ADC & LCD"],
+      "previewTag": "PIC MCU · Curiosity",
+      "previewLeft": "MPLAB X · C & ASM",
+      "previewRight": "POT + LDR ADC",
+      "previewSvg": "pic",
+      "evidenceType": "Completed Coursework Source",
+      "contribution": "Individual lab submissions",
+      "repoUrl": "https://github.com/cayden-drost/pic-microcontroller-interfacing",
+      "caseStudy": {
+        "eyebrow": "Embedded Coursework · Completed",
+        "summary": "Register-level embedded C and Assembly labs on Microchip PIC microcontrollers covering dual-channel ADC sampling, character LCD interfacing, active-low debounced state toggles, and threshold alerts.",
+        "metrics": [
+          ["PIC MCU", "Curiosity Board"],
+          ["C + ASM", "MPLAB X / MCC"],
+          ["2-Ch ADC", "POT + LDR"],
+          ["Jan–Apr", "2026"]
+        ],
+        "pipeline": ["POT & LDR Sensors", "MCC ADC Read", "C / ASM Logic", "4-Bit LEDs & LCD", "Audio Alert"],
+        "overview": "Implemented alternating ADC conversion for potentiometer and photoresistor inputs, custom LCD initialization and cursor addressing, hysteresis-based dark transitions triggering audio alerts, and interruptible polling delays.",
+        "tableTitle": "Archived Lab Implementations",
+        "tableCols": ["Lab", "Key Features", "Peripherals Used"],
+        "tableRows": [
+          ["Lab 4 (ADC & LCD)", "Alternating POT/LDR ADC + HD44780 LCD + dark hysteresis", "ADC, beeper, 4-bit LEDs, 2×16 LCD"],
+          ["Final Problem", "Debounced S1 toggle + interruptible alarm cycles", "Active-low switch, LEDs, beeper"],
+          ["Lab 3 & Assembly", "Low-level register timing, lookup tables, digital I/O", "PIC C & XC8 Assembly"]
+        ]
+      }
+    },
+    {
+      "id": "rf_comms",
+      "categories": ["systems"],
+      "badge": "Completed · Simulation",
+      "badgeStyle": "emerald",
+      "date": "Fall 2026",
+      "title": "AM vs. FM Modulation Analysis",
+      "shortDesc": "MATLAB/Simulink R2025b simulation benchmarking AM and FM across 10 quantitative metrics including BER, output SNDR, message MSE, 99% occupied bandwidth, bandwidth efficiency, and PAPR.",
+      "tags": ["MATLAB", "Simulink", "BER / SNDR", "RF Spectral"],
+      "previewTag": "Simulink R2025b",
+      "previewLeft": "AM vs FM Benchmark",
+      "previewRight": "10 Metrics · 30 dB",
+      "previewSvg": "rf",
+      "evidenceType": "Completed Simulation Study",
+      "contribution": "Simulation plots & CSV analysis",
+      "repoUrl": "https://github.com/cayden-drost/ee413-am-fm-modulation-analysis",
+      "caseStudy": {
+        "eyebrow": "Communications Systems · Completed Simulation",
+        "summary": "MATLAB/Simulink R2025b simulation comparing Amplitude Modulation and Frequency Modulation across 10 quantitative noise, spectral, and envelope-power metrics using exported CSV tables.",
+        "metrics": [
+          ["R2025b", "MATLAB / Simulink"],
+          ["10", "Metrics plotted"],
+          ["2,000", "Bits / SNR point"],
+          ["30 dB", "Waveform / FFT"]
+        ],
+        "pipeline": ["Baseband & Binary Msg", "AM / FM Simulink", "AWGN Channel Sweep", "CSV Metric Tables", "MATLAB Plotter", "10 High-Res Figures"],
+        "overview": "Simulated BER with approximate 95% confidence bounds, bit-error counts, output SNDR, output noise SNR, message MSE, analog/binary 99% occupied bandwidth, bandwidth efficiency, normalized transmit power, and PAPR. All plots are generated from completed simulation CSV data.",
+        "tableTitle": "Simulated Comparison Metrics",
+        "tableCols": ["Category", "Measured Metrics", "Engineering Focus"],
+        "tableRows": [
+          ["Error & Noise Fidelity", "BER, Output SNDR, Output Noise SNR, MSE", "Noise immunity vs. SNR threshold"],
+          ["Spectral Efficiency", "Analog/Binary 99% OBW, Bandwidth Efficiency", "FM bandwidth tradeoff vs. AM"],
+          ["RF Power Envelope", "Normalized Transmit Power, PAPR", "Constant-envelope amplifier efficiency"]
+        ]
+      }
+    },
+    {
+      "id": "arduino_tft",
+      "categories": ["embedded"],
+      "badge": "In Development",
+      "badgeStyle": "amber",
+      "date": "2026",
+      "title": "Arduino Touchscreen Interface",
+      "shortDesc": "Standalone modular UI firmware for Arduino Nano driving an ILI9341 TFT display and XPT2046 resistive touch controller on a shared SPI bus — 7 menu sections with PROGMEM assets and EEPROM persistence. Firmware compiles; bench calibration is pending.",
+      "tags": ["Arduino Nano", "ILI9341", "XPT2046", "SPI / EEPROM"],
+      "previewTag": "Arduino Nano · SPI",
+      "previewLeft": "ILI9341 + XPT2046",
+      "previewRight": "7 Menus · EEPROM",
+      "previewSvg": "tft",
+      "evidenceType": "Compiled Firmware · Bench Pending",
+      "contribution": "Individual project",
+      "caseStudy": {
+        "eyebrow": "Embedded UI · In Development",
+        "summary": "Standalone modular touchscreen UI for Arduino Nano driving an ILI9341 TFT display and XPT2046 resistive touch controller on a shared SPI bus with 7 menu sections and persistent EEPROM state.",
+        "metrics": [
+          ["Arduino Nano", "Target MCU"],
+          ["7 Menus", "Modular UI sections"],
+          ["Shared SPI", "ILI9341 + XPT2046"],
+          ["EEPROM", "PROGMEM + state"]
+        ],
+        "pipeline": ["XPT2046 Touch Input", "Menu State Machine", "PROGMEM Assets", "EEPROM Persistence", "ILI9341 SPI Render"],
+        "overview": "Designed to fit reliable navigation and persistent settings inside tight Arduino Nano SRAM/flash limits. Firmware compiles cleanly; physical display wiring, touch calibration, and measured memory footprint remain pending.",
+        "tableTitle": "Embedded Architecture & Status",
+        "tableCols": ["Subsystem", "Implementation", "Status"],
+        "tableRows": [
+          ["Display & Touch Bus", "ILI9341 TFT + XPT2046 over shared SPI", "Compiled firmware"],
+          ["Navigation & Memory", "7 menu sections · PROGMEM · EEPROM state", "Compiled cleanly"],
+          ["Hardware Integration", "Physical wiring & touch calibration", "Pending verification"]
+        ]
+      }
+    },
+    {
+      "id": "oil_pressure",
+      "wide": true,
+      "categories": ["motorsport", "systems"],
+      "badge": "Approved · Planned",
+      "badgeStyle": "amber",
+      "date": "Spring 2027",
+      "title": "Motorsport Oil-Pressure Sensor Front-End",
+      "shortDesc": "Approved Spring 2027 faculty-supervised directed study with Dr. Charles C. Nguyen analyzing four discrete electronic circuits — diode voltage limiter, BJT warning-LED switch, N-channel MOSFET driver, and non-inverting op-amp amplifier — verified via hand calculations and LTspice simulations.",
+      "tags": ["LTspice", "Diodes & BJTs", "MOSFET", "Op-Amps", "Planned"],
+      "previewTag": "Directed Study · Planned",
+      "previewLeft": "Discrete Analog Front-End",
+      "previewRight": "LTspice & Hand Calc",
+      "previewSvg": "analog",
+      "evidenceType": "Approved Proposal · Execution Planned",
+      "contribution": "Individual directed study",
+      "caseStudy": {
+        "eyebrow": "Directed Study · Approved for Spring 2027",
+        "summary": "Faculty-supervised directed study with Dr. Charles C. Nguyen applying diode, BJT, MOSFET, and ideal op-amp analysis to a simulated motorsport oil-pressure warning indicator.",
+        "metrics": [
+          ["Spring 2027", "Approved semester"],
+          ["4 Circuits", "Diode / BJT / FET / Op-Amp"],
+          ["LTspice", "vs. Hand calculations"],
+          ["15 Weeks", "Planned schedule"]
+        ],
+        "pipeline": ["Simulated Pressure V_in", "Diode Limiter", "Non-Inverting Op-Amp", "BJT / MOSFET Switch", "Dashboard Warning LED"],
+        "overview": "Proposal approved for Spring 2027. Hand calculations, LTspice simulations, written faculty checkpoints, and optional breadboard tests are scheduled for execution during the spring term.",
+        "tableTitle": "Four Planned Circuits",
+        "tableCols": ["Circuit", "Circuit Principle", "Motorsport Application"],
+        "tableRows": [
+          ["Diode Limiter", "Forward/reverse bias & clamping", "Input protection on simulated sensor line"],
+          ["BJT Switch", "DC biasing & saturation/cutoff", "Low-oil-pressure LED warning indicator"],
+          ["N-MOSFET Switch", "Operating regions & RDS(on)", "Resistive / dashboard indicator load switching"],
+          ["Non-Inverting Op-Amp", "Ideal op-amp negative feedback", "Amplifying low-voltage sensor signal"]
+        ]
+      }
+    }
+  ],
+  "telemetry": {
+    "kicker": "iRacing Telemetry Platform",
+    "title": "Motorsport Driver Telemetry & Performance Analysis Platform",
+    "lead": "An evidence-based Python telemetry pipeline built exclusively for iRacing .ibt recordings — designed to identify where and why lap time is lost, evaluate driving technique and setups, and generate engineering debriefs.",
+    "tags": ["iRacing .IBT", "Python", "PyIRSDK", "Pandas / NumPy", "20/20 Pytest", "SQL (Planned)", "Dash/Plotly (Planned)"],
+    "statusBadge": "Phases 1 & 2 Complete · Phase 3 Active",
+    "progressPct": 18,
+    "completedCount": 2,
+    "totalPhases": 15,
+    "facts": [
+      { "k": "Scope", "v": "iRacing .ibt recordings only" },
+      { "k": "Reference Dataset", "v": "Toyota GR86 · Lime Rock Park GP (2,336 m)" },
+      { "k": "Implemented State", "v": "Acquisition, parser, & Phase 3 cleaning" },
+      { "k": "Automated Tests", "v": "20 / 20 pytest passing" }
+    ],
+    "pipeline": ["data/raw/*.ibt", "parse_ibt() & SI Units", "TelemetryRecording", "telemetry_cleaner.py (Active)", "SQL Storage (Planned)", "Dash / Plotly UI (Planned)"],
+    "datasetAudit": [
+      ["Available IBT channels", "287 definitions discovered", "13 core channels extracted & unit-normalized"],
+      ["Captured matrix size", "22,325 samples × 13 = 290,225 values", "Verified round-trip CSV & DataFrame integrity"],
+      ["Timestamp anomalies", "9 duplicate · 1 backward", "Flagged by analyze_timestamp_quality()"],
+      ["Interval & gap audit", "26 irregular · 16 potential gaps", "Flagged via >10% interval tolerance & 1.5× gap factor"],
+      ["Non-finite / range checks", "0 NaN/Inf · 0 tolerance violations", "Ready for SQL storage & lap segmentation"]
+    ],
+    "cleaningFunctions": ["prepare_cleaning_data()", "analyze_timestamp_quality()", "remove_redundant_samples()", "analyze_missing_data()", "analyze_discontinuities()"],
+    "phases": [
+      {
+        "n": 1,
+        "title": "Environment & Telemetry Acquisition",
+        "shortDesc": "Complete — automatic iRacing IBT discovery, 13-channel extraction across 22,325 samples, and verified CSV round-trip integrity.",
+        "statusLabel": "Complete",
+        "state": "done",
+        "summary": "Established the reproducible Python project structure, iRacing binary discovery via PyIRSDK, required-channel validation, sample alignment, and verified CSV export using a real 60 Hz Toyota GR86 recording at Lime Rock Park Grand Prix (2,336 m).",
+        "metrics": [["287", "IBT channels discovered"], ["22,325", "Samples captured at 60 Hz"], ["290,225", "Measurements preserved"]],
+        "items": [
+          "Automatic iRacing .ibt discovery inside data/raw/ while preserving originals unchanged",
+          "Explicit validation of 13 required channels before extraction",
+          "Sample-count alignment check against SessionTime reference length",
+          "Pandas DataFrame construction and exact CSV round-trip integrity verification",
+          "Initial timestamp interval statistics, missing/non-finite checks, and quality report",
+          "Baseline tagged v0.1.0 (commit 8551dfc)"
+        ],
+        "specs": [
+          ["Primary Module", "src/acquisition/ibt_reader.py", "IBT binary reader & integrity checks"],
+          ["Reference Dataset", "Toyota GR86 · Lime Rock Park GP", "2,336 m circuit, nominal 60 Hz"],
+          ["Evidence Status", "Complete · v0.1.0", "Verified against real iRacing recording"]
+        ]
+      },
+      {
+        "n": 2,
+        "title": "iRacing Telemetry File Parser",
+        "shortDesc": "Complete — standardized channel naming, SI unit conversions, track/car metadata extraction, and reusable parse_ibt() interface.",
+        "statusLabel": "Complete",
+        "state": "done",
+        "summary": "Refactored acquisition logic into a clean, reusable parse_ibt() API returning a structured TelemetryRecording container with standardized snake_case channel names, normalized SI engineering units, and full iRacing session metadata.",
+        "metrics": [["parse_ibt()", "Reusable parser API"], ["SI Units", "m/s · rad · rpm · m"], ["15 / 15", "Phase 2 pytest baseline"]],
+        "items": [
+          "Mapped native iRacing headers via IRACING_CHANNEL_MAP to standardized names",
+          "Implemented unit normalization factors for speed, angle, RPM, time, and distance",
+          "Extracted track, player vehicle, and session metadata from iRacing headers",
+          "Created structured TelemetryRecording data container",
+          "Added dynamic required and optional channel schema validation",
+          "Finalized Phase 2 docs and tagged v0.2.0 (commit 65f3ba0)"
+        ],
+        "specs": [
+          ["Primary Modules", "ibt_reader.py · telemetry_recording.py", "Reusable parser & recording container"],
+          ["Test Coverage", "channel_validation · unit_normalization · ibt_parser", "15 tests passing at Phase 2 baseline"],
+          ["Evidence Status", "Complete · v0.2.0", "Verified in public GitHub repo"]
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Data Cleaning, Validation & SQL Storage",
+        "shortDesc": "In progress — cleaning & discontinuity detection implemented (20/20 pytest passing); SQL storage schema is next.",
+        "statusLabel": "In Progress",
+        "state": "active",
+        "summary": "Implements non-destructive iRacing data cleaning and discontinuity segmentation in src/processing/telemetry_cleaner.py (commit 8c55bfa). SQL database storage and multi-session ingestion are not yet implemented and remain the next milestone inside Phase 3.",
+        "metrics": [["5 Functions", "Implemented in cleaner"], ["20 / 20", "Pytest suite passing"], ["SQL Next", "Not yet implemented"]],
+        "items": [
+          "Implemented: prepare_cleaning_data() preserves original source_sample indices",
+          "Implemented: analyze_timestamp_quality() flags invalid, duplicate, backward, irregular (>10%), and redundant samples",
+          "Implemented: remove_redundant_samples() drops exact consecutive duplicates non-destructively",
+          "Implemented: analyze_missing_data() counts NaN and infinite values per sample row",
+          "Implemented: analyze_discontinuities() assigns contiguous segment_id boundaries across gaps",
+          "Remaining (planned): SQL storage schema and multi-session ingestion"
+        ],
+        "specs": [
+          ["Primary Module", "src/processing/telemetry_cleaner.py", "Implemented (commit 8c55bfa)"],
+          ["Reference Anomalies", "9 dupes · 1 backward · 26 irregular · 16 gaps", "Detected cleanly on real GR86 file"],
+          ["Automated Tests", "tests/test_telemetry_cleaner.py", "20 / 20 total pytest passing"]
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Lap Segmentation & Filtering",
+        "shortDesc": "Planned: automatic iRacing lap and out-lap splitting with OnPitRoad and incident-count filtering.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Splits continuous cleaned iRacing telemetry segments into individual laps, separating flying laps from out-laps, in-laps, pit-road activity, and incident-affected laps. Not yet implemented.",
+        "metrics": [["lap_number", "Boundary channel"], ["OnPitRoad", "Pit-lap filter"], ["Incidents", "Clean-lap flag"]],
+        "items": [
+          "Detect lap boundaries using cleaned lap_number transitions and continuous segment_id",
+          "Classify out-laps, in-laps, incomplete laps, and pit-road segments via on_pit_road",
+          "Flag incident laps whenever driver_incident_count increases",
+          "Compute verified per-lap durations cross-checked against last_lap_time"
+        ],
+        "specs": [
+          ["Target Module", "src/processing/lap_segmentation.py", "Planned"],
+          ["Inputs", "Cleaned iRacing DataFrame & segment_id", "Output of Phase 3"],
+          ["Outputs", "Indexed flying-lap records", "Feeds plotting & alignment"]
+        ]
+      },
+      {
+        "n": 5,
+        "title": "Core Telemetry Plotting",
+        "shortDesc": "Planned: synchronized iRacing speed, throttle, brake, steering, RPM, and gear trace visualizations.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Generates synchronized multi-channel time-series plots linking driver inputs directly to vehicle response for selected iRacing laps. Not yet implemented.",
+        "metrics": [["6+ Traces", "Synchronized subplots"], ["60 Hz", "Native sample rate"], ["Export", "Saved to outputs/"]],
+        "items": [
+          "Plot aligned vehicle_speed, throttle, brake, steering_wheel_angle, engine_speed, and gear",
+          "Overlay two iRacing laps visually for rapid comparison",
+          "Highlight braking zones, full-throttle stretches, and shift points",
+          "Export clean static engineering figures into outputs/"
+        ],
+        "specs": [
+          ["Target Module", "src/visualization/", "Planned"],
+          ["Key Channels", "Speed, Throttle, Brake, Steering, RPM, Gear", "Standardized SI units"],
+          ["Validation", "Alignment against raw SessionTime", "No fabricated smoothing"]
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Distance Alignment",
+        "shortDesc": "Planned: resampling iRacing channels onto uniform lap_distance and lap_progress grids.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Converts time-indexed iRacing laps onto a shared spatial grid using lap_distance and lap_progress so braking points and apexes align meter-for-meter. Not yet implemented.",
+        "metrics": [["lap_distance", "Meters around track"], ["lap_progress", "Normalized 0–1"], ["Uniform", "Spatial resampling"]],
+        "items": [
+          "Verify monotonic lap_distance progression inside each continuous lap",
+          "Resample continuous channels via interpolation",
+          "Handle discrete signals safely without invalid fractional values",
+          "Quantify interpolation error around sharp braking transitions"
+        ],
+        "specs": [
+          ["Target Module", "src/processing/distance_alignment.py", "Planned"],
+          ["Primary Key", "lap_distance / lap_progress", "Lime Rock reference: 2,336 m"],
+          ["Outputs", "Distance-aligned multi-lap arrays", "Enables Delta-T math"]
+        ]
+      },
+      {
+        "n": 7,
+        "title": "Reference Lap & Time Delta",
+        "shortDesc": "Planned: distance-aligned cumulative Delta-T calculation comparing any iRacing lap against a reference lap.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Computes cumulative and instantaneous time gain/loss between a target lap and a reference lap along the iRacing circuit. Not yet implemented.",
+        "metrics": [["Δt(s)", "Cumulative delta"], ["dΔt/ds", "Time-loss slope"], ["SQL", "Lap retrieval"]],
+        "items": [
+          "Integrate inverse speed along aligned distance grids to compute cumulative Delta-T",
+          "Compute local delta gradient to pinpoint zones of time loss or gain",
+          "Select reference laps programmatically",
+          "Cross-check integrated lap time against recorded iRacing lap timing"
+        ],
+        "specs": [
+          ["Target Module", "src/analysis/time_delta.py", "Planned"],
+          ["Inputs", "Distance-aligned iRacing laps", "Phase 6 output"],
+          ["Outputs", "Delta-T curves & ranked loss zones", "Feeds corner attribution"]
+        ]
+      },
+      {
+        "n": 8,
+        "title": "Track Mapping & Corner Segmentation",
+        "shortDesc": "Planned: automatic iRacing corner detection, braking/apex/exit markers, and track map overlays.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Builds circuit geometry maps and segments each iRacing track into named straights and corners with repeatable entry, apex, and exit markers. Not yet implemented.",
+        "metrics": [["Corners", "Repeatable segments"], ["Zones", "Entry · Apex · Exit"], ["Track Map", "Spatial overlay"]],
+        "items": [
+          "Detect corner zones using speed minima, steering curvature, and braking onset",
+          "Define entry, braking, apex, and exit distance markers",
+          "Support reusable circuit definition files for iRacing tracks",
+          "Overlay Delta-T loss heatmaps onto the track map"
+        ],
+        "specs": [
+          ["Target Module", "src/analysis/track_mapping.py", "Planned"],
+          ["First Circuit", "Lime Rock Park GP", "Expandable across iRacing tracks"],
+          ["Outputs", "Corner boundaries & track plots", "Inputs for corner metrics"]
+        ]
+      },
+      {
+        "n": 9,
+        "title": "Corner Performance Analysis",
+        "shortDesc": "Planned: braking point, minimum apex speed, trail-braking, and throttle-exit loss attribution per corner.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Breaks down every corner of an iRacing lap into actionable driver metrics under braking, mid-corner, and exit. Not yet implemented.",
+        "metrics": [["Braking", "Point & peak pressure"], ["Apex", "Min corner speed"], ["Exit", "Throttle pickup"]],
+        "items": [
+          "Extract braking initiation, release point, and peak brake magnitude",
+          "Calculate apex minimum speed and apex distance vs. reference lap",
+          "Quantify coast time, throttle pickup delay, and exit speed gain",
+          "Rank corners by total seconds lost"
+        ],
+        "specs": [
+          ["Target Module", "src/analysis/corner_analysis.py", "Planned"],
+          ["Inputs", "Corner windows + aligned laps", "Phases 6–8 outputs"],
+          ["Outputs", "Per-corner metric table", "Feeds reporting & UI"]
+        ]
+      },
+      {
+        "n": 10,
+        "title": "Driver Consistency & Statistics",
+        "shortDesc": "Planned: SQL-backed variance and repeatability metrics across iRacing stints and sessions.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Aggregates corner and lap metrics across multi-lap iRacing stints stored in SQL to separate repeatable pace from one-off mistakes. Not yet implemented.",
+        "metrics": [["SQL", "Stint queries"], ["Variance", "Lap & corner spread"], ["Trends", "Stint degradation"]],
+        "items": [
+          "Query clean laps across sessions using SQL",
+          "Measure spread of lap times and corner speeds",
+          "Track braking-point and throttle-pickup scatter",
+          "Estimate theoretical best lap from repeatable sectors"
+        ],
+        "specs": [
+          ["Target Module", "src/analysis/consistency.py", "Planned"],
+          ["Storage", "SQL database from Phase 3", "Multi-session history"],
+          ["Outputs", "Stint summaries & repeatability scores", "Prioritizes coaching focus"]
+        ]
+      },
+      {
+        "n": 11,
+        "title": "Vehicle Dynamics Modeling",
+        "shortDesc": "Planned: understeer/oversteer balance, friction-circle usage, and load-transfer diagnostics for iRacing cars.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Extends driver analysis into handling diagnostics using optional iRacing chassis, IMU, and wheel channels. Not yet implemented.",
+        "metrics": [["G-G Plot", "Friction circle"], ["Balance", "Understeer gradient"], ["Optional Ch", "Dynamic schema"]],
+        "items": [
+          "Build lateral vs. longitudinal acceleration friction-circle plots",
+          "Compare neutral-steer vs. actual steering angle for balance trends",
+          "Analyze yaw behavior and trail-brake efficiency",
+          "Enable optional iRacing channels gracefully per car"
+        ],
+        "specs": [
+          ["Target Module", "src/analysis/vehicle_dynamics.py", "Planned"],
+          ["Optional Channels", "LatAccel, LongAccel, YawRate, wheel speeds", "Validated via Phase 2 schema"],
+          ["Outputs", "Balance & grip diagnostics", "Supports setup decisions"]
+        ]
+      },
+      {
+        "n": 12,
+        "title": "Setup Comparison Experiments",
+        "shortDesc": "Planned: SQL-backed iRacing setup A/B diffs mapped directly to sector time and balance changes.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Links car setup snapshots to measured on-track iRacing results for controlled A/B comparisons. Not yet implemented.",
+        "metrics": [["A/B Diff", "Setup deltas"], ["SQL", "Experiment log"], ["Correlation", "Pace & balance"]],
+        "items": [
+          "Parse and version setup parameters alongside session metadata in SQL",
+          "Generate structured parameter diffs between baseline and candidate setups",
+          "Compare stint pace, balance, and consistency across controlled runs",
+          "Flag confounding variables such as track temp and fuel load"
+        ],
+        "specs": [
+          ["Target Module", "src/analysis/setup_comparison.py", "Planned"],
+          ["Storage", "SQL experiment & setup tables", "Cross-session A/B tracking"],
+          ["Outputs", "Setup-vs-performance comparisons", "Feeds debrief reports"]
+        ]
+      },
+      {
+        "n": 13,
+        "title": "Interactive Dash / Plotly App",
+        "shortDesc": "Planned: unified interactive iRacing telemetry web workspace built with Dash and Plotly.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Brings session selection, synchronized trace zooming, Delta-T overlays, track maps, and corner tables into one interactive Dash/Plotly workspace. Not yet implemented.",
+        "metrics": [["Dash", "Web app shell"], ["Plotly", "Interactive traces"], ["Linked", "Zoom & hover sync"]],
+        "items": [
+          "Session and lap selector backed directly by SQL queries",
+          "Synchronized zoom/hover across core channels and Delta-T plots",
+          "Interactive circuit map linked to lap distance cursor",
+          "Integrated corner breakdown and setup comparison views"
+        ],
+        "specs": [
+          ["Target Module", "src/application/", "Planned"],
+          ["Stack", "Python · Dash · Plotly · SQL", "Connects Phases 3–12"],
+          ["Goal", "Single-workspace engineering review", "Interactive analysis"]
+        ]
+      },
+      {
+        "n": 14,
+        "title": "Automated Engineering Reports",
+        "shortDesc": "Planned: prioritized iRacing driver coaching and setup debrief reports generated from telemetry.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Synthesizes Delta-T, corner, consistency, dynamics, and setup findings into concise ranked debrief reports. Not yet implemented.",
+        "metrics": [["Ranked", "Top loss corners"], ["Evidence", "Backed by metrics"], ["Export", "Shareable summary"]],
+        "items": [
+          "Rank corners and phases by quantified time loss and repeatability",
+          "Pair observations with supporting speed, brake-point, and delta measurements",
+          "Separate driver-technique items from car-balance/setup trends",
+          "Generate clean exportable summaries saved under outputs/"
+        ],
+        "specs": [
+          ["Target Module", "src/reporting/", "Planned"],
+          ["Inputs", "Phases 9–12 analysis outputs", "Traceable to samples"],
+          ["Outputs", "Prioritized debrief report", "Saved to outputs/"]
+        ]
+      },
+      {
+        "n": 15,
+        "title": "System Validation & Release",
+        "shortDesc": "Planned: multi-dataset iRacing regression testing, validation audit, and v1.0 documentation.",
+        "statusLabel": "Planned",
+        "state": "planned",
+        "summary": "Verifies the full end-to-end iRacing pipeline across multiple cars and circuits with automated regression tests and performance benchmarks. Not yet implemented.",
+        "metrics": [["Multi-Car", "iRacing test suite"], ["End-to-End", "Pipeline CI checks"], ["v1.0", "Release docs"]],
+        "items": [
+          "Run acquisition-to-report tests across multiple iRacing cars and tracks",
+          "Verify edge cases: missing optional channels, short sessions, gaps",
+          "Benchmark parser, SQL query, and dashboard responsiveness",
+          "Finalize architecture docs, TDD alignment, and release notes"
+        ],
+        "specs": [
+          ["Target Scope", "tests/ · docs/ · README.md", "Planned"],
+          ["Milestone", "v1.0 Release", "iRacing-only platform"],
+          ["Deliverable", "Validated engineering portfolio release", "Reproducible setup"]
+        ]
+      }
+    ]
+  },
+  "fpga": {
+    "kicker": "FPGA / Embedded Case Study",
+    "title": "FPGA Motorsport Sensor Acquisition & Diagnostic Test Bench",
+    "lead": "Physically verified dual-channel FPGA sensor bench on a Terasic DE2-115 (Cyclone IV E) inspired by motorsport wheel-speed monitoring — pairing two-stage flip-flop synchronizers, RPM arithmetic, nine-LED diagnostics, and bidirectional 115,200-baud UART with a live Python dashboard.",
+    "tags": ["16 VHDL Files", "EP4CE115F29C7", "UART 115.2k", "Python GUI", "ModelSim", "Quartus 18.1"],
+    "statusBadge": "Completed · Hardware Verified",
+    "facts": [
+      { "k": "Board & Clock", "v": "Terasic DE2-115 · 50 MHz" },
+      { "k": "Fitter Utilization", "v": "3,867 LEs (3.38%) · 1,646 regs · 73 pins" },
+      { "k": "Timing Closure", "v": "+6.680 ns setup · +0.400 ns hold (Slow 85°C)" },
+      { "k": "Test Coverage", "v": "5/5 decoder · 11/11 bench · 52 Python tests" }
+    ],
+    "pipeline": ["Dual Encoders", "2-FF Synchronizer", "Period Counter", "RPM ALU", "9-LED & 7-Seg", "UART & Python GUI"],
+    "modules": [
+      ["Acquisition & Math", "motorsport_top, period_measurement, rpm_calculator", "Two-stage sync, rising-edge timing, 250 ms timeout, multicycle RPM divider"],
+      ["Diagnostics & Display", "rpm_comparator, speed_imbalance, rpm_display_3digit", "Below/within/above/fault LEDs, speed mismatch LED, 3-digit 7-seg drivers"],
+      ["UART & Framing", "UART_RX, uart_tx, binary_packet_decoder, binary_packet_encoder, tx_arbiter", "115,200 baud, binary sync framing, XOR checksum, TX arbitration"],
+      ["Control & Telemetry", "command_executor, response_controller, status_payload_builder, telemetry_timer, ascii_debug_encoder", "8 commands, 10 Hz auto-telemetry, ASCII debug mode"],
+      ["Host Dashboard", "dashboard.py, protocol.py, serial_interface.py, data_logger.py", "Tkinter + Matplotlib live plots, config readback, CSV logging"]
+    ],
+    "waveforms": [
+      {
+        "webp": "assets/waveforms/01_intervals.webp",
+        "png": "assets/waveforms/01_intervals.png",
+        "width": 1544,
+        "height": 264,
+        "alt": "ModelSim simulation waveform showing period_count latching 50,000 and 100,000 clock ticks on accepted rising edges with valid asserted",
+        "title": "Capture 1 — Normal intervals (ModelSim simulation)",
+        "caption": "period_count latching 50,000 and 100,000 clock cycles on accepted rising edges with valid = 1."
+      },
+      {
+        "webp": "assets/waveforms/02_timeout.webp",
+        "png": "assets/waveforms/02_timeout.png",
+        "width": 1544,
+        "height": 264,
+        "alt": "ModelSim simulation waveform showing missing-pulse timeout asserting after the 250 ms threshold",
+        "title": "Capture 2 — Sensor timeout (ModelSim simulation)",
+        "caption": "Missing-pulse timeout asserting cleanly after the 250 ms threshold when encoder edges stop."
+      },
+      {
+        "webp": "assets/waveforms/03_recovery.webp",
+        "png": "assets/waveforms/03_recovery.png",
+        "width": 1544,
+        "height": 264,
+        "alt": "ModelSim simulation waveform showing automatic recovery and re-assertion of valid when encoder pulses resume",
+        "title": "Capture 3 — Fault recovery (ModelSim simulation)",
+        "caption": "Automatic recovery and re-assertion of valid once encoder pulses resume."
+      }
+    ],
+    "verification": [
+      ["Quartus Prime 18.1 Fitter", "3,867 / 114,480 LEs (3.38%) · 3,577 comb · 1,646 regs · 73 pins", "Build report (0 mem/mult/PLL)"],
+      ["TimeQuest Slow 1200mV 85°C", "+6.680 ns setup · +0.400 ns hold · +9.673 ns min PW (TNS 0.000)", "Static timing analysis"],
+      ["TimeQuest Fast 1200mV 0°C", "+13.255 ns setup · +0.180 ns hold · +9.263 ns min PW", "Static timing analysis"],
+      ["Hardware & Decoder Checks", "5/5 decoder tests · 11/11 Phase 6 hardware checks", "Physically verified on DE2-115"],
+      ["Python Automated Tests", "17 protocol + 19 decoder + 16 GUI integration = 52 passed", "Automated & simulated FPGA"]
+    ],
+    "aiDisclosure": [
+      ["Encoder capture, period/RPM, 7-seg & LED logic", "Cayden Drost", "Debugging guidance & edge-case review"],
+      ["Top-level integration", "Cayden Drost", "Interface verification & review"],
+      ["Bidirectional UART protocol & Python dashboard", "Collaborative", "Substantial AI scaffolding; verified via 52 Python tests & bench hardware"]
+    ],
+    "checklist": [
+      "Dual-motor encoder capture physically verified on DE2-115",
+      "Nine-LED fault & 250 ms timeout diagnostics verified",
+      "Stabilized seven-segment RPM displays verified",
+      "Bidirectional 115,200-baud UART with XOR checksums",
+      "10 Hz Tkinter/Matplotlib dashboard & CSV logger verified",
+      "EE 421 final report submitted"
+    ]
+  }
+}
